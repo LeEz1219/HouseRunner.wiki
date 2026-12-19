@@ -1,13 +1,13 @@
-# HouseRunnerV0.1.0 · Build the game at home
+# HouseRunnerV0.1.0 · Build the game with CMake
 
-You can play without installing a development environment. On the [release page](https://github.com/LeEz1219/HouseRunner/releases/tag/v0.1.0), pick the ZIP with your operating system in its name and **extract the entire folder**. The game needs its art, sounds and shaders on disk. If you want to compile it yourself or test a change, use the **Source** ZIP and follow the instructions for your computer below.
+You can play without installing a development environment. On the [release page](https://github.com/LeEz1219/HouseRunner/releases/tag/v0.1.0), pick the ZIP with your operating system in its name and **extract the entire folder**. The game needs its art, sounds and shaders on disk. If you want to compile it yourself or test a change, use the [current source ZIP](https://github.com/LeEz1219/HouseRunner/archive/refs/heads/main.zip) and follow the instructions for your computer below.
 
 [Ubuntu](#ubuntu) · [Windows](#windows) · [Apple silicon](#apple-silicon) · [Test your copy](#test-your-copy) · [Troubleshooting](#troubleshooting) · [Checks for maintainers](#checks-for-maintainers)
 
 | Computer | Ready-made game | What to open | Source build |
 |---|---|---|---|
-| Ubuntu PC, 64-bit Intel or AMD | HouseRunnerV0.1.0-Ubuntu-x86_64.zip | HouseRunner | GNU Make and G++ |
-| Windows 10 or 11, 64-bit Intel or AMD | HouseRunnerV0.1.0-Windows-x64.zip | HouseRunner.exe | MSYS2 UCRT64 and G++ |
+| Ubuntu PC, 64-bit Intel or AMD | HouseRunnerV0.1.0-Ubuntu-x86_64.zip | HouseRunner | CMake and G++ |
+| Windows 10 or 11, 64-bit Intel or AMD | HouseRunnerV0.1.0-Windows-x64.zip | HouseRunner.exe | MSYS2 UCRT64, Ninja, CMake and G++ |
 | Mac with an M-series chip | HouseRunnerV0.1.0-macOS-arm64.zip | HouseRunner.app | Apple command line tools and CMake |
 
 The Ubuntu binary targets 24.04. An older system may need a local build with a recent C++17 compiler. The Mac build sets a macOS 12 deployment target. See [release checks](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE) for the actual test systems and limits. Windows on ARM, Intel Macs, tablets and phones are outside these builds.
@@ -16,10 +16,10 @@ The Ubuntu binary targets 24.04. An older system may need a local build with a r
 
 1. **Check your computer.** On Ubuntu, open Terminal and run `uname -m`. Look for `x86_64`. On Windows, open **Settings → System → About** and check System type. On macOS, open **Apple menu → About This Mac** and look for an Apple M chip.
 2. **Pick a writable local folder.** Use Downloads or a folder you own. Allow a few gigabytes for compilers, downloads and working copies. Avoid building directly inside an archive viewer, a cloud-only folder, an external read-only drive or Program Files.
-3. **Get the code.** Download [the v0.1.0 source ZIP](https://github.com/LeEz1219/HouseRunner/archive/refs/tags/v0.1.0.zip). Extract it and open the folder that actually contains `Makefile`, `windows.mk`, `build-mac.sh`, `assets`, `src` and `tools`. There can be two nested folders with similar names. You can also clone the release if Git is already installed.
+3. **Get the code.** Download [the current project ZIP](https://github.com/LeEz1219/HouseRunner/archive/refs/heads/main.zip). Extract it and open the folder that actually contains `CMakeLists.txt`, `Build`, `assets`, `src` and `tools`. There can be two nested folders with similar names. You can also clone the repository if Git is already installed.
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/LeEz1219/HouseRunner.git HouseRunner
+git clone --depth 1 --branch main https://github.com/LeEz1219/HouseRunner.git HouseRunner
 cd HouseRunner
 ```
 
@@ -27,6 +27,20 @@ cd HouseRunner
 5. **Allow internet access during setup.** Ubuntu downloads system packages. Windows and macOS fetch [SDL 2.32.10](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10) and check the archive hash. Once built, you can play offline. No Blender, Unreal Engine, GitHub account or paid developer membership is required to build the game locally.
 
 The desktop graphics driver must provide OpenGL 3.3 core on Ubuntu or Windows. On macOS the game requests OpenGL 4.1 core. A remote desktop or virtual machine may provide fewer features than your physical graphics card.
+
+## How the CMake commands work
+
+These instructions match the [main branch](https://github.com/LeEz1219/HouseRunner). A source snapshot attached to the original release uses a different layout. If you cannot find `CMakeLists.txt` next to `Build`, download the current project ZIP above. Your existing player download still works.
+
+Run the commands in the folder **containing** `Build`. Keep that folder open in your terminal. Use CMake 3.20 or later and Python 3.8 or later. You can leave the developer tools closed while playing.
+
+| Command | What it does | What success looks like |
+|---|---|---|
+| `cmake -S . -B Build/Ubuntu -DCMAKE_BUILD_TYPE=Release` | Reads [CMakeLists.txt](https://github.com/LeEz1219/HouseRunner/blob/main/CMakeLists.txt) here and prepares a fast build in a separate folder. Substitute the platform commands below. | “Build files have been written to” followed by the destination |
+| `cmake --build Build/Ubuntu --parallel 4` | Checks the room, compiles the game and prepares its data. Four compiler jobs can run together. | The terminal returns without an error and the game file appears. |
+| `ctest --test-dir Build/Ubuntu -R smoke --output-on-failure` | Starts two short simulated runs without opening a window. | `100% tests passed` |
+
+Repeat the build command after editing the game. Repeat **both** configure and build after updating a checkout or changing compilers. For a clean start, close the game and rename only the generated subfolder for your system, for example `Build/Windows` to `Build/Windows-old`. Keep the parent `Build` directory. It contains the shared build tools. On Windows or macOS, use the exact capitalization shown.
 
 ## Ubuntu
 
@@ -46,21 +60,23 @@ chmod +x HouseRunner
 
 ### Compile the source
 
-1. In the **source** folder, open Terminal as above. Run `ls` and confirm that you see `Makefile`.
-2. Install the compiler, Python and game libraries. Copy one line at a time.
+1. In the source folder, open Terminal. Type `ls CMakeLists.txt Build` to confirm you are in the right place.
+2. Install the compiler, CMake and the libraries. Copy one line at a time.
 
 ```sh
 sudo apt update
-sudo apt install build-essential python3 libsdl2-2.0-0 libgl1
-make -j4
-./HouseRunner --help
-./HouseRunner
+sudo apt install build-essential cmake python3 libsdl2-2.0-0 libgl1
+cmake -S . -B Build/Ubuntu -DCMAKE_BUILD_TYPE=Release
+cmake --build Build/Ubuntu --parallel 4
+ctest --test-dir Build/Ubuntu -R smoke --output-on-failure
+./Build/Ubuntu/HouseRunner --help
+./Build/Ubuntu/HouseRunner
 ```
 
-3. The compiler prints one command for each file. A working build leaves an executable named **HouseRunner** next to the Makefile. The help command prints the version and settings, then exits. The final line opens the game.
-4. You can also use `sh run.sh` in a source checkout. It builds if the program is missing or incompatible. After editing code use `make -j4` to pick up changes. Use `make -j2` on a computer short of memory.
+3. The help command prints the version and options, then exits. The last line opens the game. To rebuild and start in one step next time, use `sh Build/run.sh`. The launcher forwards options, for example `sh Build/run.sh --windowed --size 960x540`.
+4. Ubuntu links the original data folders into `Build/Ubuntu`. Keep the source folder intact. For a copy you can move, use `python3 Build/package_game.py Ubuntu-x86_64` and take the ZIP from `Build/dist`.
 
-On a hybrid laptop, try `./HouseRunner --gpu system --windowed --size 960x540` if the selected GPU will not open. The in-game GPU selection and restart controls are Linux features. Try `--quality performance` for a slower computer.
+On a hybrid laptop try `./Build/Ubuntu/HouseRunner --gpu system --windowed --size 960x540` if a selected GPU will not open. The GPU selection and restart controls are Linux features. Try `--quality performance` for a slower computer.
 
 ## Windows
 
@@ -72,26 +88,28 @@ On a hybrid laptop, try `./HouseRunner --gpu system --windowed --size 960x540` i
 
 ### Compile the source
 
-1. For the exact example below, rename the extracted folder containing `windows.mk` to **HouseRunner** and place it in **Downloads**. Keep the original ZIP elsewhere.
+1. For the exact example below, rename the extracted folder containing `CMakeLists.txt` to **HouseRunner** and place it in **Downloads**. Keep the original ZIP elsewhere.
 2. Install [MSYS2 from its official installer](https://www.msys2.org/). Leave its default folder in place. Launch **MSYS2 UCRT64** from Start. The prompt should contain **UCRT64**. These commands use that terminal.
 3. Update the tools with `pacman -Syu`. Type **Y** when prompted. If the terminal asks to close, let it finish, reopen **MSYS2 UCRT64** and run the same update again.
-4. Install Make, the 64-bit compiler, its resource tools and Python.
+4. Install the 64-bit compiler, resource tools, Python, CMake and Ninja. Ninja runs the compile steps CMake prepares.
 
 ```sh
-pacman -S --needed make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
 ```
 
-5. Open the source folder in the terminal. You can type `cd ` with a space, drag the folder from Explorer into the terminal, then press Enter. For a normal Downloads location these commands also work.
+5. Open the source folder in UCRT64. Type `cd ` with a space, drag the folder from Explorer into the terminal and press Enter. If you used the name and location in step 1, you can use the first line below instead. Check that `echo "$MSYSTEM"` says `UCRT64`.
 
 ```sh
 cd "$(cygpath -u "$USERPROFILE")/Downloads/HouseRunner"
-ls windows.mk
-make -f windows.mk -j4
-./HouseRunner.exe
+ls CMakeLists.txt Build
+cmake -S . -B Build/Windows -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build Build/Windows --parallel 4
+ctest --test-dir Build/Windows -R smoke --output-on-failure
+./Build/Windows/HouseRunner.exe
 ```
 
-6. When you see the title, exit using the menu. You can now open the EXE from Explorer. The build links the SDL2 and compiler runtimes into the program. You can also start it from PowerShell with `.\HouseRunner.exe --windowed --size 960x540`.
-7. To make a portable copy from the completed source build, run `python tools/package_game.py Windows-x64` in UCRT64. Find the ZIP in **dist**.
+6. The compiler embeds the SDL2 and compiler libraries in the game. The first build copies the data next to the EXE. Keep **assets**, **fonts** and **shaders** together with it. You can launch **Build → Windows → HouseRunner.exe** directly in Explorer later.
+7. For a portable copy, run `python Build/package_game.py Windows-x64` from the project root in UCRT64. Find the ZIP in **Build → dist**.
 
 Windows chooses the GPU. For a laptop, try **Settings → System → Display → Graphics**, add the game executable and choose a GPU. If the program reports a missing OpenGL feature, install the driver provided for your graphics hardware.
 
@@ -116,31 +134,34 @@ xcode-select --install
 4. Type `cd ` with a trailing space, drag your extracted source folder into Terminal, and press Return. Run the following commands.
 
 ```sh
-ls build-mac.sh
-bash build-mac.sh
-open build-mac/HouseRunner.app
+ls CMakeLists.txt Build
+cmake -S . -B Build/Apple -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+cmake --build Build/Apple --parallel 4
+ctest --test-dir Build/Apple -R smoke --output-on-failure
+open Build/Apple/HouseRunner.app
 ```
 
-5. The first build fetches SDL, compiles the game and puts art, shaders, fonts and the SDL notice in the app. It applies and verifies an ad hoc signature and checks for ARM64 code. The final command opens the game. To keep it, copy **HouseRunner.app** from **build-mac** into Applications.
-6. Rerun the script after a code or asset change. Editing the application contents directly invalidates its signature. For a portable ZIP use `python3 tools/package_game.py macOS-arm64`.
+5. The first build compiles SDL, puts art, shaders, fonts and the SDL notice into the app, signs the finished bundle locally and checks the signature and architecture. In Finder, open **Build → Apple** and drag **HouseRunner.app** into Applications if desired.
+6. The shortcut `bash Build/build-mac.sh` configures and builds from the same source folder. Run it again after editing code or art. Editing the application contents directly invalidates its signature. For a portable ZIP, use `python3 Build/package_game.py macOS-arm64`. Find the archive in `Build/dist`.
 
 ## Test your copy
 
 **Quick visual check.** Lower your volume before playing. Both modes contain sudden close-up creatures, lighting changes and loud sounds. At the title screen change hero with the arrows. Open Exploration, walk with **WASD**, jump with **Space**, switch characters with **C**, then open **M** and select a destination. Press **Esc** to pause. Return to the title and open Survival. Select Easy and check the health and clock displays. Move, attack, pause, then quit. Change one volume slider and relaunch to check that preferences persist. See the [player guide](https://github.com/LeEz1219/HouseRunner/wiki/02-Game-Guide) for more controls.
 
-**Automated graphics check.** Close your game and run the command for your platform from the folder used to build it. On Ubuntu and Windows the command also works in the extracted player folder. The test renders many hidden frames. Leave it running until the prompt returns. It checks movement, lighting, menu navigation, character rigs, attacks, flight, creatures and survival. It deliberately skips live audio and does not save player preferences.
+**Automated graphics check.** Close your game and run the command for your platform from the folder used to build it. For an extracted player ZIP on Ubuntu or Windows, replace `./Build/Ubuntu/` or `./Build/Windows/` with `./`. The test renders many hidden frames. Leave it running until the prompt returns. It checks movement, lighting, menu navigation, character rigs, attacks, flight, creatures and survival. It deliberately skips live audio and does not save player preferences.
 
 | System | Command |
 |---|---|
-| Ubuntu Terminal | `./HouseRunner --test --size 640x360` |
-| Windows UCRT64 | `./HouseRunner.exe --test --size 640x360 > test.txt 2>&1 && echo PASS` |
-| Mac Terminal, source folder | `build-mac/HouseRunner.app/Contents/MacOS/HouseRunner --test --size 640x360` |
+| Ubuntu Terminal | `./Build/Ubuntu/HouseRunner --test --size 640x360` |
+| Windows UCRT64 | `./Build/Windows/HouseRunner.exe --test --size 640x360 > test.txt 2>&1 && echo PASS` |
+| Mac Terminal, source folder | `Build/Apple/HouseRunner.app/Contents/MacOS/HouseRunner --test --size 640x360` |
 | Mac Terminal, extracted player folder | `HouseRunner.app/Contents/MacOS/HouseRunner --test --size 640x360` |
 
 If the Mac reports **Apple Software Renderer**, the full test can take a long time. For a shorter graphics check from the source folder, run the command below. Open the resulting file in Preview to check that the character, apartment and controls are visible.
 
 ```sh
-build-mac/HouseRunner.app/Contents/MacOS/HouseRunner --play --quality performance --size 640x360 --capture "$PWD/room.ppm"
+Build/Apple/HouseRunner.app/Contents/MacOS/HouseRunner --play --quality performance --size 640x360 --capture "$PWD/room.ppm"
 ```
 
 After the full test on Ubuntu or Mac, look for the line beginning **PASS: 9 spawns and jumps**. Immediately run `echo $?` to check for exit code 0. On Windows, the GUI program may not display a log in a terminal. Open PowerShell in the EXE folder to explicitly wait and check the exit code.
@@ -156,30 +177,46 @@ $process.ExitCode
 
 | Symptom | What to try |
 |---|---|
-| “No such file” or no Makefile | Run `pwd` and `ls`. Open the folder that contains the source files. A player download has no compiler files. |
-| Missing `room.d3` | From the source root, run `python3 tools/unpack_room.py` or `python tools/unpack_room.py` in UCRT64. In a player ZIP extract again into a fresh folder. |
+| “No such file” or missing CMakeLists.txt | Run `pwd` and `ls`. Open the folder that contains the source files. A player download has no compiler files. |
+| CMake cannot find the compiler or Ninja | Use the UCRT64 prompt on Windows and check `which cmake g++ ninja`. On Mac check `xcode-select -p`. On Ubuntu check `g++ --version`. Start with a fresh platform subfolder after correcting the tools. |
+| CMake reports another source directory or generator | Close the game, rename the generated platform subfolder, and rerun the matching configure command. |
+| Missing `room.d3` | From the source root, run `python3 Build/unpack_room.py` or `python Build/unpack_room.py` in UCRT64. In a player ZIP extract again into a fresh folder. |
 | Checksum mismatch | Download the matching release again. Never skip the checksum or mix files from other versions. An edited mesh requires a matching navigation bake. |
-| Compiler killed or system freezes | Close heavy programs. Build again with `-j2` in place of `-j4`. For the Mac script reduce `--parallel 4` to `--parallel 2`. |
+| Compiler killed or system freezes | Close heavy programs. Build again with `--parallel 2` in place of `--parallel 4`. |
 | Sound missing | Check the output device and volume before opening the game. Check master mute and the separate effects, scare and music sliders. Hidden tests do not open speakers. |
 | Tiny or black window | Run with `--windowed --size 960x540 --quality performance`. Verify the hardware driver and start from a local desktop session. |
 | Only the hidden test fails | Ubuntu needs SDL2 with the offscreen video driver and working EGL. On Windows and macOS the hidden window still needs desktop graphics. Try the normal game and the simulation-only check separately. |
 | Settings won't stick | Test a normal interactive launch. Check that the profile folder below is writable. Back up the file before resetting anything. |
 | New version behaves like an old one | Extract into a new folder and build again. Check the title version. A shortcut or Applications copy can point to an older executable. |
 
-The name `demo3.conf` preserves earlier settings and records. On Ubuntu and macOS it lives under `~/.config/houserunner/` unless an absolute `XDG_CONFIG_HOME` overrides the base. On Windows paste `%APPDATA%\houserunner` into Explorer. With the game closed, rename the file to `demo3.conf.backup` if you want to test defaults. Restore your backup with the game closed to recover your records. No in-progress apartment is saved.
+The settings folder is `~/.config/houserunner` on Ubuntu and macOS unless an absolute `XDG_CONFIG_HOME` overrides the base. On Windows paste `%APPDATA%\houserunner` into Explorer. Close the game and copy this folder somewhere safe before testing defaults. Rename its `.conf` file to keep a backup. Restore it with the game closed to recover your records. No in-progress apartment is saved.
 
 ## Checks for maintainers
 
-From a clean Ubuntu source folder use the following commands for the full suite. The extra libraries enable software OpenGL and the asset validator. The launch test simulates a driver mismatch, so its restart messages are expected.
+For the full Ubuntu suite, enable the extra tests and install the software graphics driver and NumPy. The explicit Python path selects the interpreter that has Ubuntu's NumPy package. The launch test simulates a driver mismatch, so its restart messages are expected.
 
 ```sh
 sudo apt install python3-numpy libgl1-mesa-dri libegl1
-make -j4
-LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy make -j2 check check-lighting
-python3 tools/package_game.py Ubuntu-x86_64
+cmake -S . -B Build/Ubuntu -DCMAKE_BUILD_TYPE=Release -DHR_FULL_TESTS=ON -DPython3_EXECUTABLE=/usr/bin/python3
+cmake --build Build/Ubuntu --parallel 4
+LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ctest --test-dir Build/Ubuntu --output-on-failure -j2
+python3 Build/package_game.py Ubuntu-x86_64
 ```
 
-For a Windows cross-build on Ubuntu, install `g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64 python3 make` and run `make -f windows.mk -j4`. The Windows command is the same as on MSYS2 because the makefile detects the host. Use a fresh folder per toolchain. The source build of the Mac application needs a Mac with Apple's SDK.
+The suite includes smoke, graphics and startup tests, navigation bake verification, AI and combat checks, audio, settings, statistical fixtures and single-worker versus multi-worker comparisons. Use `ctest --test-dir Build/Ubuntu -N` to list them. To run only a few, append `-R 'nav|director|climb'` to the CTest command. CMake remembers the option. Configure again with `-DHR_FULL_TESTS=OFF` for just the game and smoke test.
+
+### Optional Windows cross-build on Ubuntu
+
+Use this in a fresh checkout with no native Windows output. Building the EXE on Ubuntu does not test the Windows graphics driver. Extract and test the packaged ZIP on Windows.
+
+```sh
+sudo apt install cmake build-essential python3 g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64
+cmake -S . -B Build/Windows -DCMAKE_TOOLCHAIN_FILE=Build/mingw64.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build Build/Windows --parallel 4
+python3 Build/package_game.py Windows-x64
+```
+
+The native Mac application needs Apple's SDK on a Mac. See [the platform workflow](https://github.com/LeEz1219/HouseRunner/blob/main/.github/workflows/platforms.yml) for exactly which checks run on each host.
 
 For checksum comparison, use `sha256sum filename.zip` on Ubuntu, `shasum -a 256 filename.zip` on macOS or `Get-FileHash .\filename.zip -Algorithm SHA256` in PowerShell. Compare the full 64-digit result to the line for that exact release asset in **SHA256SUMS.txt**. GitHub's automatic source archives can differ from the named **Source** ZIP.
 
@@ -187,4 +224,4 @@ If a check still fails, [open an issue](https://github.com/LeEz1219/HouseRunner/
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/06-Build-TheGame-.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/06-Build-TheGame-.md)

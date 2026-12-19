@@ -5,7 +5,7 @@
 - [03 · Character art gallery](https://github.com/LeEz1219/HouseRunner/wiki/03-Character-Art-Gallery)
 - [04 · Game AI deep dive](https://github.com/LeEz1219/HouseRunner/wiki/04-GameAI-Deep-Dive)
 - [05 · Balancing methods](https://github.com/LeEz1219/HouseRunner/wiki/05-Balancing-Methods)
-- [06 · Build the game](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame)
+- [06 · CMake build guide](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame)
 
 - [Contributing to HouseRunner](https://github.com/LeEz1219/HouseRunner/wiki/CONTRIBUTING)
 - [Credits and distribution notes](https://github.com/LeEz1219/HouseRunner/wiki/NOTICES)
@@ -14,5 +14,5 @@
 
 - [Code reference](https://github.com/LeEz1219/HouseRunner/wiki/Home#code-reference)
 - [Authoring tools](https://github.com/LeEz1219/HouseRunner/wiki/Home#authoring-tools)
-- [Research and history](https://github.com/LeEz1219/HouseRunner/wiki/Home#research-and-history)
+- [Simulation studies](https://github.com/LeEz1219/HouseRunner/wiki/Home#simulation-studies)
 - [Repository](https://github.com/LeEz1219/HouseRunner)

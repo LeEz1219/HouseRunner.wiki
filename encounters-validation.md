@@ -133,4 +133,4 @@ Most frequent final attackers included Common house shrew (19), Paper wasp (9), 
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/validation.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/validation.md)

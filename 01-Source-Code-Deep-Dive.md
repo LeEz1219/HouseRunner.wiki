@@ -14,7 +14,7 @@ This guide covers the C++17 game, its OpenGL shaders and the tools that produce 
 | Menus, HUD, map or icon drawing | [Interface](https://github.com/LeEz1219/HouseRunner/wiki/reference-06-Interface) | [Input and interface](#input-and-interface) |
 | Synthesis, wildlife playback, scares or adaptive music | [Audio](https://github.com/LeEz1219/HouseRunner/wiki/reference-07-Audio) | [Crossing the audio thread boundary](#crossing-the-audio-thread-boundary) |
 
-For a local build, start with the [build guide](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame). The examples here use paths relative to the source checkout and an Ubuntu executable named `./HouseRunner`. Run from the game root. If using a separate build output, point the command at its staged executable and keep the matching data beside it.
+For a local build, start with the [build guide](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame). The examples here use paths relative to the source checkout and an Ubuntu executable named `./Build/Ubuntu/HouseRunner`. Run from the game root. If using a separate build output, point the command at its staged executable and keep the matching data beside it.
 
 ## Startup and ownership
 
@@ -62,7 +62,7 @@ Windows GL calls go through the `HR_GL` macro. Each generated function caches it
 
 ### Persistent state is a small schema
 
-[settings.cpp](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp) stores `houserunner/demo3.conf` under the chosen configuration root. The legacy name and `HouseRunner demo3 v` header preserve existing profiles. Version 6 stores three additional phase lengths. `visit` traverses keys in a fixed order for both load and save. An old file stops at the fields its version knew. Later fields retain defaults. Early profiles require special handling for the old secondary binding, hover and retired slot 7. In particular, a pre-v5 profile selecting that slot migrates to model 0. Newer profiles keep Axle there.
+[settings.cpp](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp) stores a versioned `.conf` file in the `houserunner` directory under the chosen configuration root. The filename and file header are part of the compatibility contract. Version 6 stores three additional phase lengths. `visit` traverses keys in a fixed order for both load and save. An old file stops at the fields its version knew. Later fields retain defaults. Early profiles require special handling for the old secondary binding, hover and retired slot 7. In particular, a pre-v5 profile selecting that slot migrates to model 0. Newer profiles keep Axle there.
 
 Loading works on a temporary `Settings`. A malformed integer, unexpected suffix, duplicate binding, illegal boolean or invalid duration rejects the entire candidate. Saving validates first and writes a temporary file before replacing the destination. POSIX uses a uniquely created temporary file, a complete write loop and `fsync`. Windows uses wide paths, explicit flushing and replacement retries. A shared Windows temporary name means concurrent game processes should not be treated as independent editors of one profile.
 
@@ -297,16 +297,16 @@ The headless lab also uses code under `tests/`. `loadRoom` decodes the productio
 Run these from a built Ubuntu checkout. Use a fresh directory for observations. An absolute capture path avoids confusion about the working directory.
 
 ```sh
-mkdir -p .build/observations
-./HouseRunner --play --character 6 --travel 2 --size 960x540 \
-  --capture "$PWD/.build/observations/quarry.ppm"
-./HouseRunner --balance medium --character 6 --profile ordinary \
+mkdir -p Build/Ubuntu/observations
+./Build/Ubuntu/HouseRunner --play --character 6 --travel 2 --size 960x540 \
+  --capture "$PWD/Build/Ubuntu/observations/quarry.ppm"
+./Build/Ubuntu/HouseRunner --balance medium --character 6 --profile ordinary \
   --runs 4 --seed 31001 --minutes 2 --cycle 30,30,30 \
-  > .build/observations/serial.csv
-./HouseRunner --balance medium --character 6 --profile ordinary \
+  > Build/Ubuntu/observations/serial.csv
+./Build/Ubuntu/HouseRunner --balance medium --character 6 --profile ordinary \
   --runs 4 --seed 31001 --minutes 2 --cycle 30,30,30 --jobs 2 \
-  > .build/observations/parallel.csv
-cmp .build/observations/serial.csv .build/observations/parallel.csv
+  > Build/Ubuntu/observations/parallel.csv
+cmp Build/Ubuntu/observations/serial.csv Build/Ubuntu/observations/parallel.csv
 ```
 
 The capture command records a single view after six rendered frames. A two-minute pilot on the 90-second cycle can cross dawn if the bot survives. The comparison asks for equal rows under different POSIX worker counts on the same build. `parseLab` validates seed arithmetic. Trial index `i` selects `seed + stride × i` and, without an explicit character, `i mod heroCount`. Workers handle interleaved trial indices and the parent reads the corresponding temporary streams in original order. Windows executes these trials sequentially. A fixed seed does not guarantee identical outcomes across compilers, floating-point libraries and random-distribution implementations.
@@ -336,7 +336,7 @@ Each lab row checks `damage = 100 + actual healing − final HP`. A row ending a
 4. Add the matching [hero sound](https://github.com/LeEz1219/HouseRunner/blob/main/src/hero_audio.hpp) data, [score theme](https://github.com/LeEz1219/HouseRunner/blob/main/src/score.hpp) and audition support. Keep count checks and all indexed lookup tables in sync.
 5. Exercise idle, locomotion, flight, attack, trait, ultimate and overlapping action layers. Check small and large colliders, the studio and world scales, menu return and a saved-profile reload. Run combat, asset and interface tests, then compare a fixed set of seeded lab trials and review actual play.
 
-For the demonstration of a changed shelf, the acceptance condition spans several systems. The next camera ray and the next weapon ray must agree with the rendered opening. A planner may still choose a detour, but it must consult the surviving contributors. The same click cannot repeatedly charge the same structural pool. A later kill can restore the current player’s tools exactly once. These are the contracts to preserve when optimizing or replacing individual systems.
+For the changed shelf example, the acceptance condition spans several systems. The next camera ray and the next weapon ray must agree with the rendered opening. A planner may still choose a detour, but it must consult the surviving contributors. The same click cannot repeatedly charge the same structural pool. A later kill can restore the current player’s tools exactly once. These are the contracts to preserve when optimizing or replacing individual systems.
 
 ## Build tools and release data flow
 
@@ -344,11 +344,12 @@ The [step-by-step build guide](https://github.com/LeEz1219/HouseRunner/wiki/06-B
 
 | Entry point | Inputs, outputs and implementation decisions |
 |---|---|
-| [tools/unpack_room.py](https://github.com/LeEz1219/HouseRunner/blob/main/tools/unpack_room.py) | `valid` reads the mesh in 1 MiB blocks and checks SHA-256. `main` accepts an existing matching file or streams the one named member from `assets/room.zip` into a temporary file beside the destination. It verifies the checksum before `os.replace` and removes leftovers on failure. A changed mesh requires an updated digest, the matching archive and a fresh navigation bake. |
-| [Makefile](https://github.com/LeEz1219/HouseRunner/blob/main/Makefile) | Linux compiles each `src/*.cpp` into `.build` and emits dependency files with `-MMD -MP`. The unpacked room is an order-only prerequisite. A changed room does not by itself force a relink. The executable links SDL2 and desktop GL runtime SONAMEs. The temporary link destination is renamed on success. |
-| [windows.mk](https://github.com/LeEz1219/HouseRunner/blob/main/windows.mk) and [tools/windows_sdl.py](https://github.com/LeEz1219/HouseRunner/blob/main/tools/windows_sdl.py) | Native MSYS2 and Ubuntu cross builds use separate compiler and resource-compiler settings. The Python helper checks the pinned SDL archive’s SHA-256 and extracts the x64 static library. The make rules combine game objects, compiled resources, that library and Windows system libraries. The resulting GUI executable still needs a graphics driver and its game data. |
-| [macos/CMakeLists.txt](https://github.com/LeEz1219/HouseRunner/blob/main/macos/CMakeLists.txt) and [build-mac.sh](https://github.com/LeEz1219/HouseRunner/blob/main/build-mac.sh) | CMake requests Apple arm64, pulls a hash-pinned SDL source package, links static SDL and the OpenGL framework, and emits an app bundle. The shell script verifies the native host, restores the mesh, builds, mirrors runtime resources into the bundle, then signs it locally and checks the signature and CPU architecture. Ad hoc signing provides no Developer ID or notarization assurance. |
-| [tools/package_game.py](https://github.com/LeEz1219/HouseRunner/blob/main/tools/package_game.py) | Select a platform-specific archive name, include launch instructions and the SDL notice, and gather either the executable and data trees or the verified app bundle. The runtime package carries the expanded room and avoids a duplicate compressed copy. Symlinks are rejected and the completed ZIP is read back for integrity. ZIP validation establishes file integrity only. Test each binary on its target OS. |
+| [Build/unpack_room.py](https://github.com/LeEz1219/HouseRunner/blob/main/Build/unpack_room.py) | `valid` reads the mesh in 1 MiB blocks and checks SHA-256. `main` accepts an existing matching file or streams the one named member from `assets/room.zip` into a temporary file beside the destination. It verifies the checksum before `os.replace` and removes leftovers on failure. A changed mesh requires an updated digest, the matching archive and a fresh navigation bake. |
+| [CMake project](https://github.com/LeEz1219/HouseRunner/blob/main/CMakeLists.txt) and [Ubuntu rules](https://github.com/LeEz1219/HouseRunner/blob/main/Build/Ubuntu.cmake) | All platforms share a C++17 static engine library. Keeping `main.cpp` separate lets the test programs supply their own entry points. Linux links the SDL2 and GL runtime libraries. The build tree links to the original data directories so a new export is visible on the next launch. |
+| [Windows rules](https://github.com/LeEz1219/HouseRunner/blob/main/Build/Windows.cmake) and [SDL helper](https://github.com/LeEz1219/HouseRunner/blob/main/Build/windows_sdl.py) | Both UCRT64 and the [cross toolchain](https://github.com/LeEz1219/HouseRunner/blob/main/Build/mingw64.cmake) compile the icon and version resource. The helper verifies the archive digest before extracting the x64 static library. The linker includes the compiler runtimes and SDL. The executable still needs its adjacent data folders and a desktop GL driver. |
+| [Apple rules](https://github.com/LeEz1219/HouseRunner/blob/main/Build/Apple.cmake) and [Mac launcher](https://github.com/LeEz1219/HouseRunner/blob/main/Build/build-mac.sh) | A native arm64 configuration fetches pinned SDL sources, links the static library and system OpenGL framework, and builds the app. CMake stages the resources before ad hoc signing, checks the signature and verifies the CPU architecture. |
+| [Resource staging](https://github.com/LeEz1219/HouseRunner/blob/main/Build/stage.py) and [CTest suite](https://github.com/LeEz1219/HouseRunner/blob/main/Build/Tests.cmake) | The Windows game and Mac bundle receive the runtime files without the compressed mesh. Ubuntu tests reuse engine objects, replay full sessions, compare worker counts and exercise graphics and startup. |
+| [Build/package_game.py](https://github.com/LeEz1219/HouseRunner/blob/main/Build/package_game.py) | Select a platform-specific archive name, include launch instructions and the SDL notice, and gather either the executable and data trees or the verified app bundle. The runtime package carries the expanded room and avoids a duplicate compressed copy. Symlinks are rejected and the completed ZIP is read back for integrity. ZIP validation establishes file integrity only. Test each binary on its target OS. |
 | [tools/navigation/bake.cpp](https://github.com/LeEz1219/HouseRunner/blob/main/tools/navigation/bake.cpp) | Intersect collision triangles with candidate voxels, record per-piece occupancy and support, verify geometry and connectivity and write the versioned grid. The check mode compares the result with existing data. |
 | [Hero workshop](https://github.com/LeEz1219/HouseRunner/wiki/tools-heroes-index), [wildlife tools](https://github.com/LeEz1219/HouseRunner/wiki/tools-fauna-index), [scare tools](https://github.com/LeEz1219/HouseRunner/wiki/tools-horror-index) and [sound tools](https://github.com/LeEz1219/HouseRunner/wiki/tools-audio-index) | Separate authoring pipelines produce the banks and clips consumed at runtime. Preserve artist edits in copies before rerunning scene construction. A normal code rebuild consumes exported files directly. |
 
@@ -356,4 +357,4 @@ A source review should check the expanded room hash, the behavior of a clean bui
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/01-Source-Code-Deep-Dive.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/01-Source-Code-Deep-Dive.md)

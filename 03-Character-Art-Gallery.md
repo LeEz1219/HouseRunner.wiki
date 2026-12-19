@@ -21,10 +21,10 @@ HouseRunner uses a native C++ renderer and OpenGL. The game reads three compact 
 The commands below are for Bash on Ubuntu from the repository root, with Blender on your path. On another desktop use the same Blender version and replace `blender` with the executable path in your shell. The C++ checks below use a Linux compiler. The [build instructions](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame) cover the game separately. Create a clean working folder before the exercises.
 
 ```sh
-mkdir -p .build/art
-cp tools/heroes/Players.blend .build/art/Players.blend
-cp tools/fauna/Fauna.blend .build/art/Fauna.blend
-cp tools/horror/JumpScares.blend .build/art/JumpScares.blend
+mkdir -p Build/work/art
+cp tools/heroes/Players.blend Build/work/art/Players.blend
+cp tools/fauna/Fauna.blend Build/work/art/Fauna.blend
+cp tools/horror/JumpScares.blend Build/work/art/JumpScares.blend
 ```
 
 Only copy the files at the beginning of a new exercise. Repeating those commands replaces work in the destination. Save dated revisions outside the build directory before cleaning or changing branches.
@@ -146,7 +146,7 @@ The base data are linked across many objects. For a Blender-only experiment, sel
 
 ### Timing sheet
 
-Use the Scene selector to choose a numbered hero, then scrub the Timeline at 12 frames per second. Each scene contains 120 study frames. In the game, a primary releases when the player lets go and its charge time depends on the hero. The Timeline demonstrates the shape of that motion.
+Use the Scene selector to choose a numbered hero, then scrub the Timeline at 12 frames per second. Each scene contains 120 study frames. In the game, a primary releases when the player lets go and its charge time depends on the hero. The Timeline shows the shape of that motion.
 
 | Frames | Pose to inspect | What drives it in play |
 |---|---|---|
@@ -180,15 +180,15 @@ The bank accepts 1–128 charms per hero. Position components must stay within �
 ### Export and check heroes
 
 ```sh
-blender -b .build/art/Players.blend --python-exit-code 1 \
-  --python tools/heroes/export.py -- .build/art/insignia.bin
+blender -b Build/work/art/Players.blend --python-exit-code 1 \
+  --python tools/heroes/export.py -- Build/work/art/insignia.bin
 g++ -std=c++17 -O2 -Isrc tools/heroes/validate.cpp src/insignia.cpp \
-  -o .build/art/validate
-.build/art/validate .build/art/insignia.bin
+  -o Build/work/art/validate
+Build/work/art/validate Build/work/art/insignia.bin
 g++ -std=c++17 -O2 -Isrc tools/heroes/actions.cpp src/insignia.cpp \
   src/beast.cpp src/mechs.cpp src/wilds.cpp src/arcane.cpp src/flight.cpp \
-  src/forge.cpp src/visitors.cpp -o .build/art/actions
-.build/art/actions .build/art/insignia.bin
+  src/forge.cpp src/visitors.cpp -o Build/work/art/actions
+Build/work/art/actions Build/work/art/insignia.bin
 ```
 
 For a new native body, recapture all original poses into a **different scene file**. Compare that generated file before migrating your own artistic edits. These commands rebuild the studio from source and leave the working copy untouched.
@@ -196,20 +196,20 @@ For a new native body, recapture all original poses into a **different scene fil
 ```sh
 g++ -std=c++17 -O2 -Isrc tools/heroes/capture.cpp src/beast.cpp \
   src/mechs.cpp src/wilds.cpp src/arcane.cpp src/flight.cpp \
-  src/forge.cpp src/visitors.cpp -o .build/art/capture
-.build/art/capture .build/art/poses.bin
+  src/forge.cpp src/visitors.cpp -o Build/work/art/capture
+Build/work/art/capture Build/work/art/poses.bin
 blender -b --factory-startup --python-exit-code 1 \
-  --python tools/heroes/build.py -- .build/art/poses.bin \
-  .build/art/Regenerated.blend .build/art/regenerated.bin
-blender -b .build/art/Regenerated.blend --python-exit-code 1 \
-  --python tools/heroes/compare.py -- .build/art/poses.bin
+  --python tools/heroes/build.py -- Build/work/art/poses.bin \
+  Build/work/art/Regenerated.blend Build/work/art/regenerated.bin
+blender -b Build/work/art/Regenerated.blend --python-exit-code 1 \
+  --python tools/heroes/compare.py -- Build/work/art/poses.bin
 ```
 
 For a genuinely new roster slot, coordinate [roster.hpp](https://github.com/LeEz1219/HouseRunner/blob/main/src/roster.hpp), [attack hints](https://github.com/LeEz1219/HouseRunner/blob/main/src/attack_hints.hpp), [damage patterns](https://github.com/LeEz1219/HouseRunner/blob/main/src/damage.cpp), [skill icons](https://github.com/LeEz1219/HouseRunner/blob/main/src/skill_icons.hpp), movement, hero audio, music and test fixtures. Keep the names in the Blender bank aligned with the ordered C++ roster. A duplicated scene alone cannot add a playable entry.
 
 ## Wildlife
 
-[![All forty wildlife designs, with each specimen framed independently](https://raw.githubusercontent.com/LeEz1219/HouseRunner/main/docs/HouseRunner-Fauna.png)](https://raw.githubusercontent.com/LeEz1219/HouseRunner/main/docs/HouseRunner-Fauna.png)
+[![All forty wildlife designs, with each specimen framed independently](https://raw.githubusercontent.com/LeEz1219/HouseRunner/main/docs/HouseRunner-Fauna.jpg)](https://raw.githubusercontent.com/LeEz1219/HouseRunner/main/docs/HouseRunner-Fauna.jpg)
 
 The gallery frames each animal separately so that the smallest flea remains visible. Use the runtime lengths below to compare size. A 155 mm brown rat and a 6 mm cat flea should feel dramatically different on the same tabletop. Counts come from the shipped mesh bank. The links play or download the **attack** sample for each animal.
 
@@ -288,17 +288,17 @@ Most enemies reach game contact at normalized phase **0.56**. In the attack rang
 The [exporter](https://github.com/LeEz1219/HouseRunner/blob/main/tools/fauna/export_fauna.py) evaluates geometry, normals and diffuse material slots at frame 1. It samples each mesh's transform relative to its species root. Each vertex belongs to one part. Use 1–128 parts per animal. Remove shear, reflected transforms and animated scale. Animated mesh modifiers, shape-key deformation, texture nodes and skin weights need a different export path. The validator checks finite values, unit normals, rigid matrices, indices, uniqueness of clips and floor clearance.
 
 ```sh
-blender -b .build/art/Fauna.blend --python-exit-code 1 \
-  --python tools/fauna/export_fauna.py -- .build/art/fauna.bin
+blender -b Build/work/art/Fauna.blend --python-exit-code 1 \
+  --python tools/fauna/export_fauna.py -- Build/work/art/fauna.bin
 blender -b --factory-startup --python-exit-code 1 \
-  --python tools/fauna/validate_fauna.py -- .build/art/fauna.bin
+  --python tools/fauna/validate_fauna.py -- Build/work/art/fauna.bin
 ```
 
 To regenerate the original geometry from scripts for comparison, use a separate output directory.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 \
-  --python tools/fauna/build.py -- .build/art/regenerated-fauna
+  --python tools/fauna/build.py -- Build/work/art/regenerated-fauna
 ```
 
 After installing a verified bank, use **G**, select the mantis and press **5**. Inspect the model from the side and front. The guide is an isolated performance. Test a real attack in the room to verify its actual windup, contact and recovery.
@@ -368,8 +368,8 @@ The first two families share facial and upper-body construction. Many rigs end a
 6. Preserve exactly one root for each ID 0–29. [export.py](https://github.com/LeEz1219/HouseRunner/blob/main/tools/horror/export.py) samples meshes at frame 1 and 41 sets of relative object transforms. The loader accepts up to 128 mesh parts, 200,000 indexed vertices and 400,000 triangles per entry. Save the edited scene, export to scratch and then follow [installation and review](#installation-and-review).
 
 ```sh
-blender -b .build/art/JumpScares.blend --python-exit-code 1 \
-  --python tools/horror/export.py -- .build/art/scares.bin
+blender -b Build/work/art/JumpScares.blend --python-exit-code 1 \
+  --python tools/horror/export.py -- Build/work/art/scares.bin
 ```
 
 **Preserve manual edits.** The [original construction script](https://github.com/LeEz1219/HouseRunner/blob/main/tools/horror/build.py) writes both its neighboring Blender project and the runtime bank in its source tree. Run it in a separate disposable copy when rebuilding the original silhouettes. Only the exporter above takes the custom destination shown.
@@ -401,8 +401,8 @@ The 12 preview cases per hero cover charged primary, secondary, ultimate, jump, 
 
 ```sh
 g++ -std=c++17 -O3 tools/audio/export_heroes.cpp src/audio.cpp \
-  -o .build/art/export_heroes
-.build/art/export_heroes .build/art/heroes.wav .build/art/hero-sounds
+  -o Build/work/art/export_heroes
+Build/work/art/export_heroes Build/work/art/heroes.wav Build/work/art/hero-sounds
 ```
 
 The separate [score](https://github.com/LeEz1219/HouseRunner/blob/main/src/score.hpp) contains 33 character themes and 11 scene cues. A theme entry identifies its tonic, scale, swing and instruments. Three parallel 16-step strings control bass, arpeggio and drums. Preserve the length of every bar. For an arrangement test, remove a response note and make space for a noisy skill while leaving the effects bus at its original level. The full [composition notes](https://github.com/LeEz1219/HouseRunner/wiki/tools-audio-score-notes) list each key, the scene cue order and sampler times.
@@ -410,10 +410,10 @@ The separate [score](https://github.com/LeEz1219/HouseRunner/blob/main/src/score
 [Game::musicScene](https://github.com/LeEz1219/HouseRunner/blob/main/src/soundtrack.cpp) selects the title, settings, opening, ambient, chase, surrounded or defeat cue. Calm play places eight bars of the equipped theme after 16 bars of room music. Both pursuit arrangements run at 144 BPM around E. A sixteenth takes about 104 ms at that tempo. Keeping the same pulse lets the music change intensity on the next subdivision. Test the transition with threats on one side and then opposite sides.
 
 ```sh
-g++ -std=c++17 -O3 tests/score_test.cpp -o .build/art/score_test
-.build/art/score_test
-.build/art/score_test --themes .build/art/themes.wav
-.build/art/score_test .build/art/scenes.wav
+g++ -std=c++17 -O3 tests/score_test.cpp -o Build/work/art/score_test
+Build/work/art/score_test
+Build/work/art/score_test --themes Build/work/art/themes.wav
+Build/work/art/score_test Build/work/art/scenes.wav
 ```
 
 ### Wildlife and horror banks
@@ -425,8 +425,8 @@ Apparitions have **30 stereo PCM16 files**, each 48 kHz and exactly 69,600 frame
 For a reproducible Python pass, use an isolated Python 3.11 environment with NumPy and SciPy. The following regenerates just the black widow and the Raven. Omit the final option and number on each line to regenerate a complete bank.
 
 ```sh
-python3 tools/synthesize_fauna.py .build/art/fauna-wav --species 27
-python3 tools/audio/scares.py .build/art/horror-wav --id 25
+python3 tools/synthesize_fauna.py Build/work/art/fauna-wav --species 27
+python3 tools/audio/scares.py Build/work/art/horror-wav --id 25
 ```
 
 The mixer separates Music, Sound FX and Jump scares. At a low monitoring volume, mute each path in turn. The first should leave footsteps, the second should leave the stinger and the third should leave the visual scare. Check a pause mid-stinger, then resume and finally leave the run. A silent single sample can indicate an incorrect channel count or header even when the other cues play. The [sound workshop](https://github.com/LeEz1219/HouseRunner/wiki/tools-audio-index) covers the event pool, four variations of each of 21 interface and game events, and further test commands.
@@ -469,12 +469,12 @@ Return approved edits to the matching Blender project. Unreal asset files do not
 Work in a disposable game copy. Quit the running game first. Install only the files you have generated and tested. For an unchanged export, compare each scratch bank against the shipped one with `cmp` before making any edits. For a changed export, preserve the original and substitute its replacement. The example for wildlife is below.
 
 ```sh
-cp assets/fauna/fauna.bin .build/art/original-fauna.bin
-cp .build/art/fauna.bin assets/fauna/fauna.bin
-./HouseRunner --guide 29 --clip 5
+cp assets/fauna/fauna.bin Build/work/art/original-fauna.bin
+cp Build/work/art/fauna.bin assets/fauna/fauna.bin
+./Build/Ubuntu/HouseRunner --guide 29 --clip 5
 ```
 
-For heroes use `assets/insignia.bin` and preview `--roster --character 1`. For apparitions use `assets/horror/scares.bin` and `--scare-guide`, then select Raven. Changed WAVs go under `assets/fauna/wav` or `assets/horror/sounds` with the same numbering and names. Restart the game to reload. A native source change requires a rebuild. To undo the example, quit and copy `.build/art/original-fauna.bin` back over `assets/fauna/fauna.bin`.
+For heroes use `assets/insignia.bin` and preview `--roster --character 1`. For apparitions use `assets/horror/scares.bin` and `--scare-guide`, then select Raven. Changed WAVs go under `assets/fauna/wav` or `assets/horror/sounds` with the same numbering and names. Restart the game to reload. A native source change requires a rebuild. To undo the example, quit and copy `Build/work/art/original-fauna.bin` back over `assets/fauna/fauna.bin`.
 
 A repeatable offscreen check for an installed horror bank on Linux uses the actual renderer and three points in each performance. It needs an SDL2 build with the offscreen driver and a working desktop OpenGL context.
 
@@ -482,8 +482,8 @@ A repeatable offscreen check for an installed horror bank on Linux uses the actu
 g++ -std=c++17 -O2 -ffunction-sections -fdata-sections -Isrc \
   tools/horror/proof.cpp src/horror_render.cpp src/render.cpp \
   -Wl,--gc-sections -l:libGL.so.1 -l:libSDL2-2.0.so.0 \
-  -o .build/art/horror-proof
-.build/art/horror-proof
+  -o Build/work/art/horror-proof
+Build/work/art/horror-proof
 ```
 
 ## Verification
@@ -505,4 +505,4 @@ The following checks ran against the supplied libraries while preparing this rel
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/03-Character-Art-Gallery.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/03-Character-Art-Gallery.md)

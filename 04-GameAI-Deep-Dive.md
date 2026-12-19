@@ -2,7 +2,7 @@
 
 [Survival experiments](https://github.com/LeEz1219/HouseRunner/wiki/05-Balancing-Methods) · [Source guide](https://github.com/LeEz1219/HouseRunner/wiki/01-Source-Code-Deep-Dive) · [Navigation bake](https://github.com/LeEz1219/HouseRunner/wiki/tools-navigation-index)
 
-A useful test of a hunter is how long it takes to turn a sound behind a wall into a credible threat. In [Hollow's old Medium replay](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/replays-3.8.csv), animals spent 528.867 seconds of the second ten-minute cycle searching on radio reports. They recorded zero seconds of sight. The Director could create search work faster than the animals could reach it. That failure motivates the architecture of demo 3.9, carried into this release.
+A useful test of a hunter is how long it takes to turn a sound behind a wall into a credible threat. In [Hollow's old Medium replay](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/replays-baseline.csv), animals spent 528.867 seconds of the second ten-minute cycle searching on radio reports. They recorded zero seconds of sight. The Director could create search work faster than the animals could reach it. That failure motivates the architecture of the release Director.
 
 The simulation combines a global encounter controller, local perception, a finite-state machine per species, graph search, and geometric checks on actual movement and damage. It has no trained policy. This chapter derives guarantees for the components, gives counterexamples to stronger claims and ends with a reproducible comparison of three search priorities on the shipped geometry.
 
@@ -356,7 +356,7 @@ All remaining calls returned an approach outside tolerance. The shipping rank ha
 
 #### Reproduce the benchmark on Ubuntu
 
-Build the game first to prepare the room. Save this code as `.build/nav-times.cpp`. It borrows the exact spawn coordinates from the regression fixture.
+Build the game first to prepare the room. Save this code as `Build/Ubuntu/nav-times.cpp`. It borrows the exact spawn coordinates from the regression fixture.
 
 ```cpp
 #define main unused_navigation_test_main
@@ -396,11 +396,11 @@ Run from the repository root. The two alternate sources are temporary copies. Co
 ```sh
 for weight in 13 10 0
 do
-    sed "s/cost+13\\*distance(n)/cost+$weight*distance(n)/" src/navigation.cpp > .build/variant.cpp
-    grep -F "cost+$weight*distance(n)" .build/variant.cpp || exit 1
+    sed "s/cost+13\\*distance(n)/cost+$weight*distance(n)/" src/navigation.cpp > Build/Ubuntu/variant.cpp
+    grep -F "cost+$weight*distance(n)" Build/Ubuntu/variant.cpp || exit 1
     g++ -std=c++17 -O3 -DNDEBUG -fno-math-errno -I. -Isrc \
-        .build/nav-times.cpp .build/variant.cpp -o .build/nav-times || exit 1
-    .build/nav-times
+        Build/Ubuntu/nav-times.cpp Build/Ubuntu/variant.cpp -o Build/Ubuntu/nav-times || exit 1
+    Build/Ubuntu/nav-times
 done
 ```
 
@@ -412,12 +412,11 @@ Each line prints close / partial / failed counts followed by median, p95, p99 an
 From the project root on Ubuntu, with the build dependencies in [the build guide](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame), run
 
 ```sh
-make -j4
-make check-fauna
-make check-navigation
-make check-pacing
-./tools/director_trace.sh 27 31 > .build/replayed.csv
-python3 -B tools/encounter_study.py --baseline docs/lab --current docs/lab39 --html .build/comparison.html
+cmake -S . -B Build/Ubuntu -DCMAKE_BUILD_TYPE=Release -DHR_FULL_TESTS=ON
+cmake --build Build/Ubuntu --parallel 4
+ctest --test-dir Build/Ubuntu --output-on-failure -R 'fauna|combat|nav|director|climb|pacing|deterministic|encounter'
+./tools/director_trace.sh 27 31 > Build/Ubuntu/replayed.csv
+python3 -B tools/encounter_study.py --baseline docs/lab --current docs/encounters --html Build/Ubuntu/comparison.html
 ```
 
 | Fixture | Evidence to inspect |
@@ -429,9 +428,9 @@ python3 -B tools/encounter_study.py --baseline docs/lab --current docs/lab39 --h
 | [Pacing](https://github.com/LeEz1219/HouseRunner/blob/main/tests/pacing_test.cpp) | Short cycle, combat attribution, multi-kill refresh, grace, safe nest refill, injured survivors, late scaling and no leakage into Exploration. |
 | [Analysis](https://github.com/LeEz1219/HouseRunner/blob/main/tests/encounter_study_test.py) | Reject malformed cohorts, unequal horizons, invalid telemetry and overwrites. Check inclusive thresholds, equal exposure and first-day matching. |
 
-The full cross-room fixture begins behind solid cover at Medium seed 211, after protection. A single 1 mm step triggers one unsensed movement report. The player then stands still. The housefly and fruit fly visit nine destinations each and the mouse seven floor destinations. Each case must record a route, then local sight before a hunt or attack, then a hit within 45 s. Repeated sweeps are allowed. The [demo 3.9 report](https://github.com/LeEz1219/HouseRunner/wiki/Director) records 25 passes and a longest time of 29.63 s. That tests the whole chain under controlled conditions. A mobile player can escape indefinitely.
+The full cross-room fixture begins behind solid cover at Medium seed 211, after protection. A single 1 mm step triggers one unsensed movement report. The player then stands still. The housefly and fruit fly visit nine destinations each and the mouse seven floor destinations. Each case must record a route, then local sight before a hunt or attack, then a hit within 45 s. Repeated sweeps are allowed. The [Director report](https://github.com/LeEz1219/HouseRunner/wiki/Director) records 25 passes and a longest time of 29.63 s. That tests the whole chain under controlled conditions. A mobile player can escape indefinitely.
 
-For a usage check, the [Medium archive](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/medium.csv) has 40,749 successful remote calls, 34,953 without current detection, 103,440 orders, 139,659 successful plan calls including approaches, 58,721 counted replans and 5,060 failed-assignment releases. The replan counter records stalls and generation invalidations. Some destination changes bypass it. Search occupied 80.1% of observed time and close contact 9.4%. Both clocks can run together for different animals. In [Hollow's newer first day](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/replays-3.9.csv), 529.342 seconds of radio search accompanied 69.950 seconds of sight, 121 Chase entries, 54 committed attacks and five hits. Compare against 520.967 seconds of search but only 0.758 seconds of sight on the old first day. Trace rows sample after the actor loop, while Director telemetry samples before it.
+For a usage check, the [Medium archive](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/medium.csv) has 40,749 successful remote calls, 34,953 without current detection, 103,440 orders, 139,659 successful plan calls including approaches, 58,721 counted replans and 5,060 failed-assignment releases. The replan counter records stalls and generation invalidations. Some destination changes bypass it. Search occupied 80.1% of observed time and close contact 9.4%. Both clocks can run together for different animals. In [Hollow's newer first day](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/replays-release.csv), 529.342 seconds of radio search accompanied 69.950 seconds of sight, 121 Chase entries, 54 committed attacks and five hits. Compare against 520.967 seconds of search but only 0.758 seconds of sight on the old first day. Trace rows sample after the actor loop, while Director telemetry samples before it.
 
 Three experiments could improve the next revision.
 
@@ -441,4 +440,4 @@ Three experiments could improve the next revision.
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/04-GameAI-Deep-Dive.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/04-GameAI-Deep-Dive.md)

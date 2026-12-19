@@ -380,12 +380,12 @@ Restarting can end a run and clear room damage. On Ubuntu a saved GPU request th
 
 ### What persists
 
-The hero, scale, hitbox, input, sound and display preferences, night-vision tint, clock setup and standard records are saved locally. Map position, current phase, camera zoom and room damage belong to the current session. To back up preferences and records, close the game before copying **demo3.conf**. The older file name preserves existing profiles.
+The hero, scale, hitbox, input, sound and display preferences, night-vision tint, clock setup and standard records are saved locally. Map position, current phase, camera zoom and room damage belong to the current session. To back up preferences and records, close the game before copying the entire **houserunner** settings folder.
 
 | Platform | Usual location |
 |---|---|
-| Ubuntu and macOS | `~/.config/houserunner/demo3.conf`, or `$XDG_CONFIG_HOME/houserunner/demo3.conf` when that folder is set to an absolute path |
-| Windows | `%APPDATA%\houserunner\demo3.conf` |
+| Ubuntu and macOS | `~/.config/houserunner/`, or `$XDG_CONFIG_HOME/houserunner/` when that folder is set to an absolute path |
+| Windows | `%APPDATA%\houserunner` |
 
 ## Console
 
@@ -423,4 +423,4 @@ Press F2 in play, type a command, then press Enter. Up and Down recall commands.
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/02-Game-Guide.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/02-Game-Guide.md)

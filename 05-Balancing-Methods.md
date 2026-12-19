@@ -1,20 +1,20 @@
 # HouseRunnerV0.1.0 · Balancing methods
 
-[Game AI](https://github.com/LeEz1219/HouseRunner/wiki/04-GameAI-Deep-Dive) · [Run data](https://github.com/LeEz1219/HouseRunner/tree/main/docs/lab39) · [Survival tables](https://github.com/LeEz1219/HouseRunner/wiki/lab39-validation) · [Build and test](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame)
+[Game AI](https://github.com/LeEz1219/HouseRunner/wiki/04-GameAI-Deep-Dive) · [Run data](https://github.com/LeEz1219/HouseRunner/tree/main/docs/encounters) · [Survival tables](https://github.com/LeEz1219/HouseRunner/wiki/encounters-validation) · [Build and test](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame)
 
 [Damage](#damage-breakpoints-and-the-first-input) · [Progression](#incoming-damage-recovery-and-daily-progression) · [Calibration](#isolated-calibration) · [Player model](#simulated-player) · [Statistics](#5-statistical-methods) · [Reproduction](#6-reproduce-and-audit-the-results) · [Future studies](#7-proposed-next-study)
 
 ## What changed, and how much?
 
-A stationary defender won every recorded isolated tracking duel. In the apartment a later bot could spend a full cycle without a nearby threat. Those findings pointed to different problems. The first measures what happens **after** the opponent is in range. The second measures whether contact happens at all. Improving navigation while leaving full-hit damage alone shortened the ordinary Medium bot's median survival from 1.95 to 1.25 cycles in the matched demo 3.8 to 3.9 comparison. The comparison includes changes to collision and pacing as well. It cannot identify the separate effect of each change.
+A stationary defender won every recorded isolated tracking duel. In the apartment a later bot could spend a full cycle without a nearby threat. Those findings pointed to different problems. The first measures what happens **after** the opponent is in range. The second measures whether contact happens at all. Improving navigation while leaving full-hit damage alone shortened the ordinary Medium bot's median survival from 1.95 to 1.25 cycles in the matched baseline-to-release comparison. The comparison includes changes to collision and pacing as well. It cannot identify the separate effect of each change.
 
-The release carries forward the demo 3.9 rule set. This chapter separates the inherited experiments, the release verification, and proposed future studies. A “day” in the quantitative results is a complete cycle including Afternoon and Night. One standard cycle is 600 active seconds. All percentage and lifetime estimates here describe scripted play under specified conditions. No representative human survival rates are available.
+This chapter separates the inherited experiments, the release verification, and proposed future studies. A “day” in the quantitative results is a complete cycle including Afternoon and Night. One standard cycle is 600 active seconds. All percentage and lifetime estimates here describe scripted play under specified conditions. No representative human survival rates are available.
 
 | Ordinary bot, traits enabled | Target median cycles | Estimated median | Approximate 95% bounds | Reached first dawn | Alive at time limit |
 |---|---:|---:|---:|---:|---:|
-| [Easy](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/easy.csv) | 3–8 | 3.93 | 3.56–4.72 | 89 / 99 | 11 at 100 min |
-| [Medium](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/medium.csv) | 1–2.5 | 1.25 | 0.99–1.56 | 57 / 99 | 2 at 40 min |
-| [Hard](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/hard.csv) | 0.4–1.2 | 0.68 | 0.58–0.80 | 20 / 99 | 0 at 30 min |
+| [Easy](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/easy.csv) | 3–8 | 3.93 | 3.56–4.72 | 89 / 99 | 11 at 100 min |
+| [Medium](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/medium.csv) | 1–2.5 | 1.25 | 0.99–1.56 | 57 / 99 | 2 at 40 min |
+| [Hard](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/hard.csv) | 0.4–1.2 | 0.68 | 0.58–0.80 | 20 / 99 | 0 at 30 min |
 
 The point estimates lie inside the historical design bands in [`TARGETS`](https://github.com/LeEz1219/HouseRunner/blob/main/tools/survival_report.py). The Medium interval extends below one cycle. Hard's estimated 20.2% first-dawn survival sits close to the lower edge of the proposed 20–50% range. Retain the tuning for the baseline release and prioritize the first Hard afternoon and the class comparisons below for human observation. Neither a median in range nor passing tests establishes an ideal subjective experience.
 
@@ -188,8 +188,8 @@ Earlier reports are useful controls when read with their own rules and output sc
 
 - [Idle and wandering trials](https://github.com/LeEz1219/HouseRunner/blob/main/docs/patrol-trials.csv) ran three seeds per behavior and tier. None of these 18 historical unarmed sessions reached dawn. The [patrol fixture](https://github.com/LeEz1219/HouseRunner/blob/main/tests/patrol_test.cpp) calls the lower-level fauna API, so it cannot substitute for the current Survival experiment.
 - [One-day defenders](https://github.com/LeEz1219/HouseRunner/blob/main/docs/survival-trials.csv) used stationary Cindercrest, seeds 311–319 paired with nine starts, a 10 Hz HUD check, 400 ms reaction, Shockwave inside 11 cm and at most 3.33 taps/s. All 27 historical runs reached dawn. [Three-day Medium extensions](https://github.com/LeEz1219/HouseRunner/blob/main/docs/medium-endurance.csv) recorded 177 kills and 720 incoming damage across 4.5 simulated hours under earlier healing rules. One seed per spawn confounds location with the draw.
-- [The old Medium control](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab/medium-3.7.csv) kept all 33 tuning runs alive to 30 minutes. The [demo 3.8 pairing](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab/medium-paired.csv) kept 15. These use adjacent seeds beginning at 31001. The bot's initial random state forces the low bit to one, so some adjacent seeds share a bot stream. The main comparison uses a larger stride.
-- [Six demo 3.8 diagnostics](https://github.com/LeEz1219/HouseRunner/wiki/lab-diagnostics) used 33 Medium runs apiece. Among the corresponding ordinary preset rows 27 reached dawn. Beginner reached it once, Experienced 32 times, Expert and Exploit 33 times each. Disabling ordinary class use reduced first-dawn survival to 13/33 and the estimated median from 1.86 to 0.94 days. The sixth cohort used a short clock. These are **historical** policy sensitivity checks. The 297 preset, 33 tuning and 198 diagnostic runs sum to 528 runs of that generation, with repeated seed identities.
+- [The old Medium control](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab/medium-control.csv) kept all 33 tuning runs alive to 30 minutes. The [baseline pairing](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab/medium-paired.csv) kept 15. These use adjacent seeds beginning at 31001. The bot's initial random state forces the low bit to one, so some adjacent seeds share a bot stream. The main comparison uses a larger stride.
+- [Six baseline diagnostics](https://github.com/LeEz1219/HouseRunner/wiki/lab-diagnostics) used 33 Medium runs apiece. Among the corresponding ordinary preset rows 27 reached dawn. Beginner reached it once, Experienced 32 times, Expert and Exploit 33 times each. Disabling ordinary class use reduced first-dawn survival to 13/33 and the estimated median from 1.86 to 0.94 days. The sixth cohort used a short clock. These are **historical** policy sensitivity checks. The 297 preset, 33 tuning and 198 diagnostic runs sum to 528 runs of that generation, with repeated seed identities.
 - [The Director report](https://github.com/LeEz1219/HouseRunner/wiki/Director) records an intermediate Easy median of 2.98 cycles with the earlier 1.68× bite multiplier. It was reduced to 1.55× as contact became more frequent. The intermediate run-level data are absent, so its median is a recorded observation and cannot establish the isolated treatment effect.
 
 
@@ -215,7 +215,7 @@ The policy attempts an ultimate inside 19 cm when several enemies are close, the
 
 For zero-based index $i=0,\ldots,98$, world seed is $83003+7919i$ and the hero is entry $i\bmod33$. Both generations use three passes over the roster on each tier. The coffee table is `--travel 2`. Each tier has 99 unique seed IDs. The same IDs recur across tiers, so the 297 matched pairs are not 297 mutually independent seed draws. Limits are identical within tier and long enough to cover a common 30-minute analysis horizon. Use separate grouped reports for each revision.
 
-An additional [33 short-clock runs](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/short-cycle.csv) use Medium, 90/30/60 s, a 12-minute limit, seed 1441301 and stride 7919. All 33 reached the first three-minute dawn, 14 reached the cap, and the estimated median was 3.79 short cycles, about 11.4 minutes. A larger number of short cycles need not imply a longer real-time lifetime. This study uses a distinct seed sequence from the [older short-clock cohort](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab/short-cycle.csv), so direct pairing would be invalid.
+An additional [33 short-clock runs](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/short-cycle.csv) use Medium, 90/30/60 s, a 12-minute limit, seed 1441301 and stride 7919. All 33 reached the first three-minute dawn, 14 reached the cap, and the estimated median was 3.79 short cycles, about 11.4 minutes. A larger number of short cycles need not imply a longer real-time lifetime. This study uses a distinct seed sequence from the [older short-clock cohort](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab/short-cycle.csv), so direct pairing would be invalid.
 
 ### Reading the CSV correctly
 
@@ -255,7 +255,7 @@ $$
 \mathrm{RMST}(h)=\int_0^h S(t)\ \mathrm{d}t=\mathbb E[\min(T,h)] .
 $$
 
-The identity follows by integrating the indicator $I(T>t)$ from zero to $h$ and exchanging expectation and integration for a nonnegative function. Integrate the step curve exactly. With all limits at least 1,800 s the paired difference in 30-minute RMST is simply the mean of the per-pair truncated duration differences. The [validation tables](https://github.com/LeEz1219/HouseRunner/wiki/lab39-validation) also show means through each tier's own cap. Those longer horizons cannot be used to compare tiers directly.
+The identity follows by integrating the indicator $I(T>t)$ from zero to $h$ and exchanging expectation and integration for a nonnegative function. Integrate the step curve exactly. With all limits at least 1,800 s the paired difference in 30-minute RMST is simply the mean of the per-pair truncated duration differences. The [validation tables](https://github.com/LeEz1219/HouseRunner/wiki/encounters-validation) also show means through each tier's own cap. Those longer horizons cannot be used to compare tiers directly.
 
 ### Intervals and dependence
 
@@ -273,7 +273,7 @@ The first-dawn intervals are 82.4–94.4%, 47.7–66.8% and 13.5–29.2% for Eas
 
 A close threat is an Attack in progress or a visible Alert or Chase within 38 cm. Detecting sound alone does not reset quiet time. Count an event when the **within-day** maximum reaches 180 s. The historical float accumulator can slightly exceed one complete cycle. The study validates the excess and clamps it to the shorter of elapsed time and 600 s. It rejects a telemetry overrun above the 0.25 s tolerance. The newer continuous measure is unsuitable for direct comparison against that historical field.
 
-| Matched tier | Runs with ≥180 s lull, 3.8 → 3.9 | Old only / new only | Median longest within-day gap, s | Mean survival through 30 min, min | Paired change, min |
+| Matched tier | Runs with ≥180 s lull, baseline → v0.1.0 | Old only / new only | Median longest within-day gap, s | Mean survival through 30 min, min | Paired change, min |
 |---|---:|---:|---:|---:|---:|
 | Easy | 47 → 14 | 38 / 5 | 176.8 → 136.8 | 28.22 → 25.58 | −2.64 |
 | Medium | 17 → 5 | 17 / 5 | 89.5 → 67.5 | 20.48 → 15.00 | −5.48 |
@@ -287,9 +287,9 @@ $$
 
 For Medium that gives about 0.0169. This is an illustrative calculation on reused tuning seeds, across several comparisons and under unequal time at risk. It does not establish a navigation-specific causal effect or independent confirmation. A single joint test pooling all tiers as independent observations would ignore common seed identities.
 
-Across all tiers, the count fell from 71 to 20 of 297. An earlier death leaves less time to exhibit a long gap. Even limiting the comparison to pairs where both lived 180 s only guarantees a minimum observation window. For Medium that restriction keeps 98 pairs and still yields 17 versus 5 lulls. A stronger diagnostic compares [first-day 3.8](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/first-day-3.8.csv) and [first-day 3.9](https://github.com/LeEz1219/HouseRunner/blob/main/docs/lab39/first-day-3.9.csv). Of 99 Medium pairs, 47 lived the entire 600 s in both. They had identical exposure.
+Across all tiers, the count fell from 71 to 20 of 297. An earlier death leaves less time to exhibit a long gap. Even limiting the comparison to pairs where both lived 180 s only guarantees a minimum observation window. For Medium that restriction keeps 98 pairs and still yields 17 versus 5 lulls. A stronger diagnostic compares [first-day baseline](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/first-day-baseline.csv) and [first-day v0.1.0](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/first-day-release.csv). Of 99 Medium pairs, 47 lived the entire 600 s in both. They had identical exposure.
 
-| Metric over the same 47 complete pairs | 3.8 | 3.9 |
+| Metric over the same 47 complete pairs | baseline | v0.1.0 |
 |---|---:|---:|
 | Median longest gap | 83.5 s | 64.7 s |
 | Runs with a gap ≥180 s | 6 | 1 |
@@ -301,7 +301,7 @@ For those pairs the median **within-pair change** in gap was −25.62 s and the 
 
 Divide pooled event counts by pooled observed minutes. For elapsed time $t=qC+r$ with cycle $C$, phase length $\ell$ and phase start $a$, exposure is $q\ell+\min(\ell,\max(0,r-a))$. Sum this exposure over players before dividing phase damage. A five-minute survivor has zero Night exposure on the preset. Treat a zero denominator as missing.
 
-| Per observed minute in 3.9 | Easy | Medium | Hard |
+| Per observed minute in v0.1.0 | Easy | Medium | Hard |
 |---|---:|---:|---:|
 | Chases | 6.69 | 11.64 | 16.09 |
 | Windups | 2.68 | 4.60 | 6.26 |
@@ -333,51 +333,52 @@ The Medium War Marine–Robot difference of 15.18 minutes merits targeted review
 
 ## 6. Reproduce and audit the results
 
-**Release preparation check.** On Ubuntu x86-64, the release-candidate simulation reproduced all 7,821 rows of the calibration CSV and the summary byte for byte. Fresh runs also reproduced all 297 ordinary preset session rows, 99 Medium first-day rows and 33 short-cycle rows byte for byte. Those 429 rows include repeated identities at different caps. The 3.8 baseline was read from the archive. A repeat on another standard library, compiler or processor may diverge after a rounding difference, random distribution draw or tie. Cross-platform testing should also check the invariants, distributions and failure cases independently.
+**Release preparation check.** On Ubuntu x86-64, the release-candidate simulation reproduced all 7,821 rows of the calibration CSV and the summary byte for byte. Fresh runs also reproduced all 297 ordinary preset session rows, 99 Medium first-day rows and 33 short-cycle rows byte for byte. Those 429 rows include repeated identities at different caps. The baseline was read from the archive. A repeat on another standard library, compiler or processor may diverge after a rounding difference, random distribution draw or tie. Cross-platform testing should also check the invariants, distributions and failure cases independently.
 
 ### Run the Ubuntu checks
 
-Start at the repository root. Use a new directory for every candidate. The script below works with a POSIX shell, Make, the native compiler and Python 3. `mktemp` keeps results out of the archived data. Run comparisons against the release values only when checking for unchanged behavior.
+Start at the repository root. Use a new directory for every candidate. The script below works with a POSIX shell and the [Ubuntu test dependencies](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame#checks-for-maintainers). `mktemp` keeps results out of the archived data. Run comparisons against the release values only when checking for unchanged behavior.
 
 ```sh
 set -eu
-make -j4
-make check-fauna check-session check-durability check-classes check-pacing check-navigation
-out=$(mktemp -d .build/balance.XXXXXX)
+cmake -S . -B Build/Ubuntu -DCMAKE_BUILD_TYPE=Release -DHR_FULL_TESTS=ON
+cmake --build Build/Ubuntu --parallel 4
+ctest --test-dir Build/Ubuntu --output-on-failure
+out=$(mktemp -d Build/Ubuntu/balance.XXXXXX)
 printf 'Results in %s\n' "$out"
 
-.build/balance_test --csv > "$out/calibration.csv" 2> "$out/calibration.txt"
+Build/Ubuntu/balance_test --csv > "$out/calibration.csv" 2> "$out/calibration.txt"
 cmp docs/balance.csv "$out/calibration.csv"
 cmp docs/balance-summary.txt "$out/calibration.txt"
 
-./HouseRunner --balance medium --runs 99 --minutes 40 --seed 83003 \
+./Build/Ubuntu/HouseRunner --balance medium --runs 99 --minutes 40 --seed 83003 \
   --stride 7919 --jobs 4 > "$out/medium.csv"
-./HouseRunner --balance easy --runs 99 --minutes 100 --seed 83003 \
+./Build/Ubuntu/HouseRunner --balance easy --runs 99 --minutes 100 --seed 83003 \
   --stride 7919 --jobs 4 > "$out/easy.csv"
-./HouseRunner --balance hard --runs 99 --minutes 30 --seed 83003 \
+./Build/Ubuntu/HouseRunner --balance hard --runs 99 --minutes 30 --seed 83003 \
   --stride 7919 --jobs 4 > "$out/hard.csv"
-./HouseRunner --balance medium --runs 99 --minutes 10 --seed 83003 \
-  --stride 7919 --jobs 4 > "$out/first-day-3.9.csv"
-./HouseRunner --balance medium --runs 33 --minutes 12 --seed 1441301 \
+./Build/Ubuntu/HouseRunner --balance medium --runs 99 --minutes 10 --seed 83003 \
+  --stride 7919 --jobs 4 > "$out/first-day-release.csv"
+./Build/Ubuntu/HouseRunner --balance medium --runs 33 --minutes 12 --seed 1441301 \
   --stride 7919 --jobs 4 --cycle 90,30,60 > "$out/short-cycle.csv"
 
-for file in medium easy hard first-day-3.9 short-cycle
+for file in medium easy hard first-day-release short-cycle
 do
-    cmp "docs/lab39/$file.csv" "$out/$file.csv"
+    cmp "docs/encounters/$file.csv" "$out/$file.csv"
 done
 
 python3 -B tools/survival_report.py --heroes \
   "$out/easy.csv" "$out/medium.csv" "$out/hard.csv" > "$out/by-hero.md"
-cp docs/lab39/first-day-3.8.csv "$out/"
+cp docs/encounters/first-day-baseline.csv "$out/"
 python3 -B tools/encounter_study.py --baseline docs/lab --current "$out" \
   --html "$out/comparison.html"
 ```
 
-The first-day comparison requires both first-day CSVs. Reusing the historical file is valid only with the matching baseline. The generated encounter page retains the historical 3.8 and 3.9 labels. Relabel experiments with changed rules before sharing results. To inspect the archived data without simulating any play, run
+The first-day comparison requires both first-day CSVs. Reusing the historical file is valid only with the matching baseline. The generated encounter page identifies the baseline and release cohorts. Relabel experiments with changed rules before sharing results. To inspect the archived data without simulating any play, run
 
 ```sh
-python3 -B tools/survival_report.py docs/lab39/easy.csv docs/lab39/medium.csv docs/lab39/hard.csv
-python3 -B tools/encounter_study.py --baseline docs/lab --current docs/lab39 --html comparison.html
+python3 -B tools/survival_report.py docs/encounters/easy.csv docs/encounters/medium.csv docs/encounters/hard.csv
+python3 -B tools/encounter_study.py --baseline docs/lab --current docs/encounters --html comparison.html
 ```
 
 ### Change one condition
@@ -385,11 +386,11 @@ python3 -B tools/encounter_study.py --baseline docs/lab --current docs/lab39 --h
 `--balance` must be first. Use `--profile beginner|ordinary|experienced|expert|exploit`, `--character 1..33`, `--travel 1..9`, `--no-traits` or `--cycle Day,Afternoon,Night` in seconds. `--minutes` controls the cap in minutes. `--first` advances both the hero index and seed sequence. `--jobs` sets worker count on Unix builds. Windows runs trials serially. Use one job there and compare ordered rows within that build. For example, isolate Hollow at index 27 with seed 296816, then change only the trait policy.
 
 ```sh
-./HouseRunner --balance medium --first 27 --runs 1 --seed 83003 --stride 7919 --minutes 10
-./HouseRunner --balance medium --first 27 --runs 1 --seed 83003 --stride 7919 --minutes 10 --no-traits
+./Build/Ubuntu/HouseRunner --balance medium --first 27 --runs 1 --seed 83003 --stride 7919 --minutes 10
+./Build/Ubuntu/HouseRunner --balance medium --first 27 --runs 1 --seed 83003 --stride 7919 --minutes 10 --no-traits
 ```
 
-The [extended diagnostics script](https://github.com/LeEz1219/HouseRunner/blob/main/tools/survival_trials.sh) runs the larger profile matrix with `JOBS=4 ./tools/survival_trials.sh .build/diagnostics-new`. Choose an unused destination. Its short-clock batch uses the historical 83003 seed sequence. Use the explicit command above to match the 3.9 short-clock study. `make -s trials`, `make -s endurance` and `make -s patrol` exercise the older role-specific fixtures against the current code. Keep their outputs separate from `--balance` CSVs because schemas and behavior differ.
+The [extended diagnostics script](https://github.com/LeEz1219/HouseRunner/blob/main/tools/survival_trials.sh) runs the larger profile matrix with `JOBS=4 ./tools/survival_trials.sh Build/Ubuntu/diagnostics-new`. Choose an unused destination. Its short-clock batch uses the historical 83003 seed sequence. Use the explicit command above to match the release short-clock study. `Build/Ubuntu/survival_trials`, `Build/Ubuntu/medium_endurance` and `Build/Ubuntu/patrol_test` exercise the older role-specific fixtures against the current code. Keep their outputs separate from `--balance` CSVs because schemas and behavior differ.
 
 ### Recompute the paired and class tables
 
@@ -405,7 +406,7 @@ sys.path.insert(0, "tools")
 import encounter_study as study
 
 for tier in ("Easy", "Medium", "Hard"):
-    old, new = study.pair(Path("docs/lab"), Path("docs/lab39"), tier)
+    old, new = study.pair(Path("docs/lab"), Path("docs/encounters"), tier)
     b, c = study.shifts(old, new, 180)
     tail = sum(comb(b + c, j) for j in range(min(b, c) + 1))
     exact = min(1, 2 * tail / (2 ** (b + c)))
@@ -423,14 +424,14 @@ for tier in ("Easy", "Medium", "Hard"):
         print(name, alive, len(group), round(rmst, 2))
 
 def first_day(build):
-    path = Path("docs/lab39") / f"first-day-{build}.csv"
+    path = Path("docs/encounters") / f"first-day-{build}.csv"
     with path.open(newline="", encoding="utf-8") as source:
         rows = list(study.read_rows(source))
     index = {(r["seed"], r["hero"]): r for r in rows}
     assert len(index) == len(rows) == 99
     return index
 
-old, new = first_day("3.8"), first_day("3.9")
+old, new = first_day("baseline"), first_day("release")
 assert old.keys() == new.keys()
 delta = [new[k]["quiet_s"] - old[k]["quiet_s"] for k in old
          if not old[k]["died"] and not new[k]["died"]]
@@ -496,4 +497,4 @@ The first useful experiment is a matched Medium comparison of War Marine and Rob
 
 ---
 
-[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/docs/05-Balancing-Methods.md)
+[Wiki home](https://github.com/LeEz1219/HouseRunner/wiki/Home) · [Source page](https://github.com/LeEz1219/HouseRunner/blob/main/05-Balancing-Methods.md)

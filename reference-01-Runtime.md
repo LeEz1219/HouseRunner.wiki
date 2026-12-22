@@ -37,15 +37,15 @@ Owns the SDL window, GL context and optional audio device.
 | [`Platform::~Platform()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L181) | Close the callback before destroying the context, window and SDL. |
 | [`static void tests(Game& g,UI& ui,int w,int h)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L188) | Drive real input, read back images and invoke the integrated gameplay checks. |
 | [`static bool run(const Options& o,const GpuChoice& deviceChoice)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L228) | Construct state, pump events, simulate fixed steps, submit sound and paint until exit. |
-| [`static void useAssetDirectory()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L351) | Windows places asset lookups beside the executable using a wide path. |
-| [`static void quote(std::wstring& line,const std::wstring& arg)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L361) | Quote one Windows argument, preserving runs of backslashes before quotes. |
-| [`static void reopen(GpuChoice& gpu,vector<char*> args)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L374) | Relaunch with CreateProcessW and close the old process after successful startup. |
-| [`static std::filesystem::path executablePath()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L401) | Obtain and canonicalize the macOS executable path using the dynamic loader. |
-| [`static void useAssetDirectory()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L408) | Use bundle Resources when available, otherwise the executable’s directory on macOS. |
-| [`static void reopen(GpuChoice& gpu,vector<char*> args)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L414) | Replace the macOS process image after restoring driver preferences. |
-| [`static void useAssetDirectory()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L421) | Resolve the Linux executable through /proc/self/exe and switch to its directory. |
-| [`static void reopen(GpuChoice& gpu,vector<char*> args)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L430) | Restart Linux with execv to discard cached GL vendor and display state. |
-| [`int main(int argc,char** argv)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L440) | Dispatch headless trials early, overlay preferences and command flags, then handle startup errors. |
+| [`static void useAssetDirectory()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L352) | Windows places asset lookups beside the executable using a wide path. |
+| [`static void quote(std::wstring& line,const std::wstring& arg)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L362) | Quote one Windows argument, preserving runs of backslashes before quotes. |
+| [`static void reopen(GpuChoice& gpu,vector<char*> args)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L375) | Relaunch with CreateProcessW and close the old process after successful startup. |
+| [`static std::filesystem::path executablePath()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L402) | Obtain and canonicalize the macOS executable path using the dynamic loader. |
+| [`static void useAssetDirectory()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L409) | Use bundle Resources when available, otherwise the executable’s directory on macOS. |
+| [`static void reopen(GpuChoice& gpu,vector<char*> args)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L415) | Replace the macOS process image after restoring driver preferences. |
+| [`static void useAssetDirectory()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L422) | Resolve the Linux executable through /proc/self/exe and switch to its directory. |
+| [`static void reopen(GpuChoice& gpu,vector<char*> args)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L431) | Restart Linux with execv to discard cached GL vendor and display state. |
+| [`int main(int argc,char** argv)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/main.cpp#L441) | Dispatch headless trials early, overlay preferences and command flags, then handle startup errors. |
 
 ## win32_gl.cpp
 
@@ -110,39 +110,51 @@ Encapsulates adapter selection and the environment captured before driver startu
 
 Stable action order for binding arrays and versioned profiles.
 
-**[`struct Settings`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L15)**
+**[`struct ProfileValues`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L15)**
 
 Persistent settings, records and key assignments. A cycle is copied into each new session.
 
 | Definition | Role |
 |---|---|
-| [`int& Settings::slider(int i)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L21) | Expose a writable reference to sensitivity or one of three audio levels. |
-| [`int Settings::slider(int i)const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L22) | Read a slider value through a const profile. |
+| [`int& ProfileValues::slider(int i)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L21) | Expose a writable reference to sensitivity or one of three audio levels. |
+| [`int ProfileValues::slider(int i)const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L22) | Read a slider value through a const profile. |
+
+**[`struct Settings`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L35)**
+
+Extends the active preferences with the last successful profile snapshot and a flag for preserving rejected files.
+
+| Definition | Role |
+|---|---|
+| [`bool Settings::pendingRecord(int tier)const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.hpp#L47) | Check whether the active best is higher than the last saved value. |
 
 ## settings.cpp
 
 [Read the file](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp)
 
-**[`struct Binding`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L25)**
+**[`struct Binding`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L26)**
 
 Pair an action label with its factory scancode or mouse code.
 
 | Definition | Role |
 |---|---|
-| [`bool bindable(int code)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L37) | Exclude reserved shortcuts and unavailable inputs. |
-| [`bool valid(const Settings& s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L46) | Verify the full profile including key uniqueness and the phase schedule. |
-| [`std::wstring wide(const std::string& s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L62) | Convert a UTF-8 path to UTF-16 before calling Windows file APIs. |
-| [`std::string path()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L70) | Find the Windows profile under roaming AppData. |
-| [`std::string path()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L82) | Use an absolute XDG configuration root or fall back to the user’s .config directory. |
-| [`template<class State,class Field> bool visit(State& s,Field field,int version=configVersion)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L95) | Traverse the ordered schema for both serialization and version-specific decoding. |
-| [`const char* actionName(int id)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L198) | Get a binding label with an invalid-index fallback. |
-| [`std::string keyName(int code)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L202) | Shorten SDL key descriptions to fit HUD badges. |
-| [`Settings::Settings()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L221) | Seed a new profile with valid controls. |
-| [`void Settings::defaults()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L222) | Restore factory keys while leaving graphics, audio and records alone. |
-| [`int Settings::action(int code) const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L226) | Scan for the action owning a physical code. |
-| [`int Settings::assign(int id,int code)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L231) | Reject a reserved input or swap occupied keys, reporting the displaced action. |
-| [`bool Settings::load()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L240) | Parse a bounded file into a candidate, migrate legacy profiles and commit on full validation. |
-| [`bool Settings::save()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L270) | Serialize a validated profile to temporary storage and replace the old file after writing. |
+| [`bool bindable(int code)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L38) | Exclude reserved shortcuts and unavailable inputs. |
+| [`bool valid(const Settings& s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L47) | Verify the full profile including key uniqueness and the phase schedule. |
+| [`std::wstring wide(const std::string& s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L63) | Convert a UTF-8 path to UTF-16 before calling Windows file APIs. |
+| [`std::string path()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L71) | Find the Windows profile under roaming AppData. |
+| [`std::string path()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L83) | Use an absolute XDG configuration root or fall back to the user’s .config directory. |
+| [`template<class State,class Field> bool visit(State& s,Field field,int version=configVersion)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L96) | Traverse the ordered schema for both serialization and version-specific decoding. |
+| [`bool parse(std::string_view data,Settings& next)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L119) | Decode the ordered fields, migrate older versions and validate the candidate. |
+| [`void salvage(std::string_view data,int (&records)[3])`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L167) | Recover complete personal best values from a rejected profile. |
+| [`DWORD move(const std::wstring& from,const std::wstring& to)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L186) | Retry a Windows file replacement on temporary sharing errors. |
+| [`const char* actionName(int id)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L199) | Get a binding label with an invalid-index fallback. |
+| [`std::string keyName(int code)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L203) | Shorten SDL key descriptions to fit HUD badges. |
+| [`ProfileValues::ProfileValues()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L222) | Seed a new profile with valid controls. |
+| [`void ProfileValues::defaults()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L223) | Restore factory keys while leaving graphics, audio and records alone. |
+| [`int ProfileValues::action(int code) const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L227) | Scan for the action owning a physical code. |
+| [`int ProfileValues::assign(int id,int code)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L232) | Reject a reserved input or swap occupied keys, reporting the displaced action. |
+| [`bool Settings::load()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L241) | Parse a bounded file into a candidate, migrate legacy profiles and commit on full validation. |
+| [`bool Settings::saveChanges(int (&priorRecords)[3])`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L271) | Merge local edits and the best time per tier over a newly read profile. |
+| [`bool Settings::save()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/settings.cpp#L303) | Serialize a validated profile to temporary storage and replace the old file after writing. |
 
 ## game.hpp
 
@@ -174,14 +186,15 @@ Composes the live simulation, UI state, previews and audio with an external rend
 | [`void Game::setupFocus(int next)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L102) | Preserve the previous tier before assigning the next focus row. |
 | [`bool Game::pendingGpu()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L127) | Compare requested and running adapter IDs. |
 | [`std::string Game::key(int a)const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L138) | Resolve the current binding to a HUD label. |
-| [`explicit Game::Game(Renderer& r)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L182) | Wire movement and damage to the same room, fauna to motion, and emitters to audio. |
-| [`void Game::popup(std::string s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L183) | Replace the transient message and restart its two-second countdown. |
+| [`bool Game::standardBody()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L140) | Check body size and hitbox against the 100% record preset. |
+| [`explicit Game::Game(Renderer& r)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L188) | Wire movement and damage to the same room, fauna to motion, and emitters to audio. |
+| [`void Game::popup(std::string s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L189) | Replace the transient message and restart its two-second countdown. |
 
-**[`struct UI`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L196)**
+**[`struct UI`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L202)**
 
 Accumulates colored textured vertices and owns the interface atlas and stream.
 
-**[`struct UI::Point`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L204)**
+**[`struct UI::Point`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L210)**
 
 One UI vertex with logical position, texture selectors and packed color.
 
@@ -200,20 +213,22 @@ One UI vertex with logical position, texture selectors and packed color.
 | [`void Game::quality(int i)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L73) | Apply the detail preset, invalidate history and persist preferences. |
 | [`void Game::fire(float radius,bool stomp)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L76) | Invoke a diagnostic blast or stomp, then update impact lighting and feedback. |
 | [`void Game::impacts(int count,int serial)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L90) | Translate changed impact and break counters into breach lights and sound. |
-| [`void Game::attack(bool secondary)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L99) | Break concealment, notify wildlife, cast, arm the cooldown and credit immediate kills. |
-| [`void Game::queuedAttacks()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L113) | Start a held primary or fire a buffered secondary on the step its recovery ends. |
-| [`void Game::tick(float dt,float walk,float strafe,bool sprint)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L118) | Advance one gameplay step in dependency order, including dawn, motion, damage, AI and defeat. |
-| [`void Game::animate(float dt)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L175) | Use rear clearance and vertical speed to construct the live pose and muzzle light. |
-| [`void Game::saveSettings()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L146) | Mark preferences as changed and restart the half-second quiet period. |
-| [`void Game::settleSettings(float dt)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L183) | Write changed preferences after the quiet period, never during play. |
-| [`bool Game::flushSettings()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L188) | Copy mutable display and audio state into preferences and write them now unless persistence is disabled. |
-| [`bool Game::equip(int who,int scale,int box,bool start)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L196) | Check scale and collider clearance before committing hero state and resetting pose. |
-| [`void Game::choose(int index)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L215) | Replace only the browser candidate and clear stale preview animation. |
-| [`void Game::sampleHero(int action)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L220) | Pair an audition action with its pose and flight presentation. |
-| [`void Game::togglePreviewFlight()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L228) | Switch flight preview and start or stop the matching sample. |
-| [`void Game::posePreview(float dt)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L233) | Build a synthetic grounded or airborne pose and layer authored edits. |
-| [`void Game::paint(UI& ui,float dt,int width,int height)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L246) | Select world, title, guide or portrait passes and draw the UI last. |
-| [`void Game::command(string s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L301) | Parse console text, constrain numeric edits and guard Survival-only restrictions. |
+| [`void Game::qualify()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L99) | Check record eligibility when a step or ability takes effect. |
+| [`void Game::checkReach()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L102) | Count stranded rooftop ticks and end eligibility at ten seconds. |
+| [`void Game::attack(bool secondary)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L116) | Break concealment, notify wildlife, cast, arm the cooldown and credit immediate kills. |
+| [`void Game::queuedAttacks()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L133) | Start a held primary or fire a buffered secondary on the step its recovery ends. |
+| [`void Game::tick(float dt,float walk,float strafe,bool sprint)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L138) | Advance one gameplay step in dependency order, including dawn, motion, damage, AI and defeat. |
+| [`void Game::animate(float dt)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L196) | Use rear clearance and vertical speed to construct the live pose and muzzle light. |
+| [`void Game::saveSettings()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.hpp#L148) | Mark preferences as changed and restart the half-second quiet period. |
+| [`void Game::settleSettings(float dt)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L204) | Flush changes in menus after a quiet period and retry failures every two seconds. |
+| [`bool Game::flushSettings(bool quiet)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L209) | Merge and write preferences, keep failures pending and reconcile the record badge. |
+| [`bool Game::equip(int who,int scale,int box,bool start)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L223) | Check scale and collider clearance before committing hero state and resetting pose. |
+| [`void Game::choose(int index)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L242) | Replace only the browser candidate and clear stale preview animation. |
+| [`void Game::sampleHero(int action)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L247) | Pair an audition action with its pose and flight presentation. |
+| [`void Game::togglePreviewFlight()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L255) | Switch flight preview and start or stop the matching sample. |
+| [`void Game::posePreview(float dt)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L260) | Build a synthetic grounded or airborne pose and layer authored edits. |
+| [`void Game::paint(UI& ui,float dt,int width,int height)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L273) | Select world, title, guide or portrait passes and draw the UI last. |
+| [`void Game::command(string s)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/game.cpp#L328) | Parse console text, constrain numeric edits and guard Survival-only restrictions. |
 
 ## input.cpp
 
@@ -233,8 +248,8 @@ One UI vertex with logical position, texture selectors and packed color.
 | [`void Game::endSlide()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L105) | Commit one settings write at the end of a drag. |
 | [`void Game::click(Window* win,float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L110) | Route logical clicks to the active page and its controls. |
 | [`bool Game::menuKey(Window* win,int k,int action)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L169) | Consume keyboard shortcuts according to focus, page and binding. |
-| [`void Game::input(Window* win,Event e)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L306) | Compare resolved UI state around dispatch to select navigation and adjustment cues. |
-| [`void Game::handleInput(Window* win,Event e)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L321) | Decode SDL events, route modal input first, then translate gameplay press and release edges. |
+| [`void Game::input(Window* win,Event e)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L304) | Compare resolved UI state around dispatch to select navigation and adjustment cues. |
+| [`void Game::handleInput(Window* win,Event e)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/input.cpp#L319) | Decode SDL events, route modal input first, then translate gameplay press and release edges. |
 
 ## clock.hpp
 
@@ -254,45 +269,45 @@ Three phase lengths in seconds, with common bounds and step size.
 
 [Read the file](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp)
 
-**[`struct Abilities`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L15)**
+**[`struct Abilities`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L17)**
 
 Weapon timers and the finite thrust tank, expressed in integer simulation units.
 
 | Definition | Role |
 |---|---|
-| [`void Abilities::refresh()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L22) | Reset weapon timers and restore full fuel. |
-| [`void Abilities::tick()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L23) | Decrement each nonzero recovery counter once. |
-| [`bool Abilities::power(bool request,bool sprint,bool hover)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L28) | Spend thrust fuel or recharge. A dry tank latches until completely full. |
+| [`void Abilities::refresh()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L24) | Reset weapon timers and restore full fuel. |
+| [`void Abilities::tick()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L25) | Decrement each nonzero recovery counter once. |
+| [`bool Abilities::power(bool request,bool sprint,bool hover)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L30) | Spend thrust fuel or recharge. A dry tank latches until completely full. |
 
-**[`struct ScareTrack`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L40)**
+**[`struct ScareTrack`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L42)**
 
 Independent random stream, last three delays, active creature and countdown.
 
 | Definition | Role |
 |---|---|
-| [`int ScareTrack::draw(int lo,int hi)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L48) | Sample an inclusive integer range from the scare engine with a mapping that is identical on every platform. |
-| [`void ScareTrack::schedule()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L57) | Bound the new gap using the previous three so four span at most 299 seconds. |
-| [`void ScareTrack::reset(uint32_t seed)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L64) | Seed the generator and schedule the first appearance. |
-| [`float ScareTrack::phase()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L67) | Normalize elapsed scare animation time. |
-| [`bool ScareTrack::tick()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L68) | Expire the active scare and report a new start when its delay reaches zero. |
+| [`int ScareTrack::draw(int lo,int hi)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L50) | Sample an inclusive integer range from the scare engine with a mapping that is identical on every platform. |
+| [`void ScareTrack::schedule()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L59) | Bound the new gap using the previous three so four span at most 299 seconds. |
+| [`void ScareTrack::reset(uint32_t seed)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L66) | Seed the generator and schedule the first appearance. |
+| [`float ScareTrack::phase()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L69) | Normalize elapsed scare animation time. |
+| [`bool ScareTrack::tick()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L70) | Expire the active scare and report a new start when its delay reaches zero. |
 
-**[`struct Session`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L76)**
+**[`struct Session`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L78)**
 
 Owns run mode, schedule, difficulty, total ticks, skills and scare state.
 
 | Definition | Role |
 |---|---|
-| [`int Session::afternoonAt()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L86) | Convert the first phase length to ticks. |
-| [`int Session::nightAt()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L87) | Convert the first two phase lengths to ticks. |
-| [`int Session::dayTicks()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L88) | Compute ticks per complete cycle. |
-| [`int Session::cycle()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L89) | Reduce total ticks to the offset since dawn. |
-| [`int Session::phase()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L90) | Use half-open intervals to select Day, Afternoon or Night. |
-| [`int Session::days()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L94) | Count complete cycles survived. |
-| [`float Session::dusk()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L95) | Compute the daylight interpolation factor, saturating at the end of Day. |
-| [`int Session::phaseTicksLeft()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L96) | Subtract the current offset from the next boundary. |
-| [`int Session::remaining()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L100) | Round remaining seconds upward for the countdown. |
-| [`float Session::remainingFraction()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L101) | Normalize the time left to the active phase length. |
-| [`void Session::start(bool live,int tier,uint32_t seed,CycleSettings schedule={})`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L102) | Snapshot a valid schedule and reset timers, skills and the scare stream. |
+| [`int Session::afternoonAt()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L90) | Convert the first phase length to ticks. |
+| [`int Session::nightAt()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L91) | Convert the first two phase lengths to ticks. |
+| [`int Session::dayTicks()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L92) | Compute ticks per complete cycle. |
+| [`int Session::cycle()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L93) | Reduce total ticks to the offset since dawn. |
+| [`int Session::phase()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L94) | Use half-open intervals to select Day, Afternoon or Night. |
+| [`int Session::days()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L98) | Count complete cycles survived. |
+| [`float Session::dusk()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L99) | Compute the daylight interpolation factor, saturating at the end of Day. |
+| [`int Session::phaseTicksLeft()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L100) | Subtract the current offset from the next boundary. |
+| [`int Session::remaining()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L104) | Round remaining seconds upward for the countdown. |
+| [`float Session::remainingFraction()const`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L105) | Normalize the time left to the active phase length. |
+| [`void Session::start(bool live,int tier,uint32_t seed,CycleSettings schedule={})`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.hpp#L106) | Snapshot a valid schedule and reset timers, skills and the scare stream. |
 
 ## session.cpp
 
@@ -306,10 +321,10 @@ Owns run mode, schedule, difficulty, total ticks, skills and scare state.
 | [`void Game::toggleNVG()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L38) | Toggle phosphor, discard previous frames and save. |
 | [`void Game::refreshOnKill(int before)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L44) | Apply per-kill healing and reset weapons, trait recovery and thrust after a kill increase. |
 | [`void Game::ultimate()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L52) | Cast the hero ultimate, trigger the pose and credit kills after arming recovery. |
-| [`void Game::cycleStep(int phase,int delta)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L66) | Edit a phase by discrete steps or reset the schedule. |
-| [`void Game::setupClick(float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L76) | Start a difficulty, toggle phosphor or manipulate a duration track. |
-| [`void Game::endClick(float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L91) | Select a fresh retry or the main menu from the defeat screen. |
-| [`void UI::results(Game& g,float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L97) | Show the killer portrait, completed days, final day time and retry choices. |
+| [`void Game::cycleStep(int phase,int delta)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L67) | Edit a phase by discrete steps or reset the schedule. |
+| [`void Game::setupClick(float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L77) | Start a difficulty, toggle phosphor or manipulate a duration track. |
+| [`void Game::endClick(float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L92) | Select a fresh retry or the main menu from the defeat screen. |
+| [`void UI::results(Game& g,float x,float y)`](https://github.com/LeEz1219/HouseRunner/blob/main/src/session.cpp#L98) | Show the killer portrait, completed days, final day time and retry choices. |
 
 ## traits.cpp
 
@@ -319,8 +334,8 @@ Owns run mode, schedule, difficulty, total ticks, skills and scare state.
 |---|---|
 | [`void Game::endTrait()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/traits.cpp#L6) | Clear player modifiers, completing a safe phase exit when needed. |
 | [`void Game::useTrait()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/traits.cpp#L16) | Apply the selected class’s shared effect and start its independent recovery clock. |
-| [`void Game::tickTrait()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/traits.cpp#L64) | Count down timers and apply ongoing speed, recharge and immunity rules. |
-| [`void Game::applyTraitArt()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/traits.cpp#L81) | Tint concealment and ghost forms and layer trait and ultimate actions onto the pose. |
+| [`void Game::tickTrait()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/traits.cpp#L67) | Count down timers and apply ongoing speed, recharge and immunity rules. |
+| [`void Game::applyTraitArt()`](https://github.com/LeEz1219/HouseRunner/blob/main/src/traits.cpp#L84) | Tint concealment and ghost forms and layer trait and ultimate actions onto the pose. |
 
 ## lab.cpp
 

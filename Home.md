@@ -1,4 +1,6 @@
-# HouseRunnerV0.1.0
+# HouseRunnerV0.2.0
+
+[What changed in this version](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE) · [Build from source](https://github.com/LeEz1219/HouseRunner/wiki/06-Build-TheGame)
 
 Browse [all 103 models](https://github.com/LeEz1219/HouseRunner/wiki/Release-overview#model-gallery), start with the player guide or follow the CMake instructions in guide 06.
 
@@ -19,8 +21,8 @@ Browse [all 103 models](https://github.com/LeEz1219/HouseRunner/wiki/Release-ove
 
 - [Contributing to HouseRunner](https://github.com/LeEz1219/HouseRunner/wiki/CONTRIBUTING)
 - [Credits and distribution notes](https://github.com/LeEz1219/HouseRunner/wiki/NOTICES)
-- [HouseRunnerV0.1.0](https://github.com/LeEz1219/HouseRunner/wiki/Release-overview)
-- [HouseRunnerV0.1.0 release notes](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE)
+- [HouseRunnerV0.2.0](https://github.com/LeEz1219/HouseRunner/wiki/Release-overview)
+- [HouseRunnerV0.2.0 release notes](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE)
 
 ## Code reference
 
@@ -45,10 +47,10 @@ Browse [all 103 models](https://github.com/LeEz1219/HouseRunner/wiki/Release-ove
 
 ## Simulation studies
 
-- [HouseRunner v0.1.0 development notes](https://github.com/LeEz1219/HouseRunner/wiki/DEVELOPMENT)
-- [HouseRunner v0.1.0 • Director and navigation](https://github.com/LeEz1219/HouseRunner/wiki/Director)
+- [HouseRunner v0.2.0 development notes](https://github.com/LeEz1219/HouseRunner/wiki/DEVELOPMENT)
+- [HouseRunner v0.2.0 • Director and navigation](https://github.com/LeEz1219/HouseRunner/wiki/Director)
 - [HouseRunner • Survival calibration](https://github.com/LeEz1219/HouseRunner/wiki/HouseRunner-Balance)
-- [HouseRunner v0.1.0 • Survival](https://github.com/LeEz1219/HouseRunner/wiki/Survival)
+- [HouseRunner v0.2.0 • Survival](https://github.com/LeEz1219/HouseRunner/wiki/Survival)
 - [Release trials · Validation](https://github.com/LeEz1219/HouseRunner/wiki/encounters-validation)
 - [Baseline trials · Diagnostics](https://github.com/LeEz1219/HouseRunner/wiki/lab-diagnostics)
 - [Baseline trials · Paired](https://github.com/LeEz1219/HouseRunner/wiki/lab-paired)

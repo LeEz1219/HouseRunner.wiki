@@ -9,8 +9,8 @@
 
 - [Contributing to HouseRunner](https://github.com/LeEz1219/HouseRunner/wiki/CONTRIBUTING)
 - [Credits and distribution notes](https://github.com/LeEz1219/HouseRunner/wiki/NOTICES)
-- [HouseRunnerV0.1.0](https://github.com/LeEz1219/HouseRunner/wiki/Release-overview)
-- [HouseRunnerV0.1.0 release notes](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE)
+- [HouseRunnerV0.2.0](https://github.com/LeEz1219/HouseRunner/wiki/Release-overview)
+- [HouseRunnerV0.2.0 release notes](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE)
 
 - [Code reference](https://github.com/LeEz1219/HouseRunner/wiki/Home#code-reference)
 - [Authoring tools](https://github.com/LeEz1219/HouseRunner/wiki/Home#authoring-tools)

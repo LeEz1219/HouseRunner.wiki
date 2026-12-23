@@ -4,7 +4,7 @@
 
 [Damage](#damage-breakpoints-and-the-first-input) · [Progression](#incoming-damage-recovery-and-daily-progression) · [Calibration](#isolated-calibration) · [Player model](#simulated-player) · [Statistics](#5-statistical-methods) · [Reproduction](#6-reproduce-and-audit-the-results) · [Future studies](#7-proposed-next-study)
 
-**Scope of the data.** The comparisons below use the archived baseline and v0.1.0 runs. Changes to pursuit, cover and spawn locations in v0.2.0 can change seeded outcomes. Keep new measurements in a separate directory and record the commit and settings before comparing them with these tables.
+**Scope of the data.** The comparisons below use two historical datasets, the baseline and the Director trials in [docs/encounters](https://github.com/LeEz1219/HouseRunner/tree/main/docs/encounters). Changes to pursuit, cover and spawn locations in v0.2.0 can change seeded outcomes. Keep new measurements in a separate directory and record the commit and settings before comparing them with these tables.
 
 ## What changed, and how much?
 
@@ -275,7 +275,7 @@ The first-dawn intervals are 82.4–94.4%, 47.7–66.8% and 13.5–29.2% for Eas
 
 A close threat is an Attack in progress or a visible Alert or Chase within 38 cm. Detecting sound alone does not reset quiet time. Count an event when the **within-day** maximum reaches 180 s. The historical float accumulator can slightly exceed one complete cycle. The study validates the excess and clamps it to the shorter of elapsed time and 600 s. It rejects a telemetry overrun above the 0.25 s tolerance. The newer continuous measure is unsuitable for direct comparison against that historical field.
 
-| Matched tier | Runs with ≥180 s lull, baseline → v0.1.0 | Old only / new only | Median longest within-day gap, s | Mean survival through 30 min, min | Paired change, min |
+| Matched tier | Runs with ≥180 s lull, baseline → Director | Old only / new only | Median longest within-day gap, s | Mean survival through 30 min, min | Paired change, min |
 |---|---:|---:|---:|---:|---:|
 | Easy | 47 → 14 | 38 / 5 | 176.8 → 136.8 | 28.22 → 25.58 | −2.64 |
 | Medium | 17 → 5 | 17 / 5 | 89.5 → 67.5 | 20.48 → 15.00 | −5.48 |
@@ -289,9 +289,9 @@ $$
 
 For Medium that gives about 0.0169. This is an illustrative calculation on reused tuning seeds, across several comparisons and under unequal time at risk. It does not establish a navigation-specific causal effect or independent confirmation. A single joint test pooling all tiers as independent observations would ignore common seed identities.
 
-Across all tiers, the count fell from 71 to 20 of 297. An earlier death leaves less time to exhibit a long gap. Even limiting the comparison to pairs where both lived 180 s only guarantees a minimum observation window. For Medium that restriction keeps 98 pairs and still yields 17 versus 5 lulls. A stronger diagnostic compares [first-day baseline](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/first-day-baseline.csv) and [first-day v0.1.0](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/first-day-release.csv). Of 99 Medium pairs, 47 lived the entire 600 s in both. They had identical exposure.
+Across all tiers, the count fell from 71 to 20 of 297. An earlier death leaves less time to exhibit a long gap. Even limiting the comparison to pairs where both lived 180 s only guarantees a minimum observation window. For Medium that restriction keeps 98 pairs and still yields 17 versus 5 lulls. A stronger diagnostic compares [first-day baseline](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/first-day-baseline.csv) and [first-day Director trials](https://github.com/LeEz1219/HouseRunner/blob/main/docs/encounters/first-day-release.csv). Of 99 Medium pairs, 47 lived the entire 600 s in both. They had identical exposure.
 
-| Metric over the same 47 complete pairs | baseline | v0.1.0 |
+| Metric over the same 47 complete pairs | baseline | Director |
 |---|---:|---:|
 | Median longest gap | 83.5 s | 64.7 s |
 | Runs with a gap ≥180 s | 6 | 1 |
@@ -303,7 +303,7 @@ For those pairs the median **within-pair change** in gap was −25.62 s and the 
 
 Divide pooled event counts by pooled observed minutes. For elapsed time $t=qC+r$ with cycle $C$, phase length $\ell$ and phase start $a$, exposure is $q\ell+\min(\ell,\max(0,r-a))$. Sum this exposure over players before dividing phase damage. A five-minute survivor has zero Night exposure on the preset. Treat a zero denominator as missing.
 
-| Per observed minute in v0.1.0 | Easy | Medium | Hard |
+| Per observed minute in the Director trials | Easy | Medium | Hard |
 |---|---:|---:|---:|
 | Chases | 6.69 | 11.64 | 16.09 |
 | Windups | 2.68 | 4.60 | 6.26 |

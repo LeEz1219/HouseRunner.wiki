@@ -1,6 +1,6 @@
 # HouseRunner v0.2.0 • Survival
 
-[Director rules](https://github.com/LeEz1219/HouseRunner/wiki/Director) · [v0.1.0 study](https://github.com/LeEz1219/HouseRunner/blob/main/docs/Director-study.html) · [Raw trials](https://github.com/LeEz1219/HouseRunner/tree/main/docs/encounters) · [How to set the clock](https://github.com/LeEz1219/HouseRunner/wiki/02-Game-Guide#choose-the-clock-before-the-difficulty)
+[Director rules](https://github.com/LeEz1219/HouseRunner/wiki/Director) · [historical Director study](https://github.com/LeEz1219/HouseRunner/blob/main/docs/Director-study.html) · [Raw trials](https://github.com/LeEz1219/HouseRunner/tree/main/docs/encounters) · [How to set the clock](https://github.com/LeEz1219/HouseRunner/wiki/02-Game-Guide#choose-the-clock-before-the-difficulty)
 
 ## Setting a run
 
@@ -48,7 +48,7 @@ Each completed cycle adds eight percentage points to the starting damage multipl
 
 ## Current results
 
-See the [v0.1.0 results](https://github.com/LeEz1219/HouseRunner/wiki/Director), [paired comparison](https://github.com/LeEz1219/HouseRunner/blob/main/docs/Director-study.html) and [per-class estimates](https://github.com/LeEz1219/HouseRunner/wiki/encounters-validation). All historical estimates below describe the baseline cohort.
+See the [historical Director results](https://github.com/LeEz1219/HouseRunner/wiki/Director), [paired comparison](https://github.com/LeEz1219/HouseRunner/blob/main/docs/Director-study.html) and [per-class estimates](https://github.com/LeEz1219/HouseRunner/wiki/encounters-validation). All historical estimates below describe the baseline cohort.
 
 Easy now uses a 1.55× incoming bite multiplier to compensate for more frequent encounters. The archived baseline figures below were measured at 1.68×.
 

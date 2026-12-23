@@ -12,17 +12,11 @@ In **Exploration**, take your time. Fly between nine landmarks, climb the walls,
 
 ## Download and play
 
-**For v0.2.0**, [build the current source](#compile-with-cmake). Flying hunters can follow roof breaches, the HUD counts down time outside their reach, and the game retries failed record saves. See [what changed](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE).
+[Get the v0.2.0 source](https://github.com/LeEz1219/HouseRunner/archive/refs/heads/main.zip) and extract the folder. Follow the build steps for [Ubuntu](#ubuntu), [Windows](#windows) or [Apple silicon](#apple-silicon). The project includes the game data and all three Blender projects.
 
-The ready-to-play ZIPs below are **v0.1.0**. Choose your platform and **extract the entire folder**. [v0.1.0 checksums](https://github.com/LeEz1219/HouseRunner/releases/download/v0.1.0/SHA256SUMS.txt)
+**New in v0.2.0** · Flying hunters can follow roof breaches, the HUD counts down time outside their reach, and the game retries failed record saves. See [what changed](https://github.com/LeEz1219/HouseRunner/wiki/RELEASE).
 
-| Computer | Download | Start the game |
-|---|---|---|
-| Ubuntu 24.04 x86-64 | [Ubuntu ZIP](https://github.com/LeEz1219/HouseRunner/releases/download/v0.1.0/HouseRunnerV0.1.0-Ubuntu-x86_64.zip) | Install `libsdl2-2.0-0 libgl1` and run `./HouseRunner` in the extracted folder. |
-| Windows x64 | [Windows ZIP](https://github.com/LeEz1219/HouseRunner/releases/download/v0.1.0/HouseRunnerV0.1.0-Windows-x64.zip) | Open **HouseRunner.exe**. Keep the adjacent data folders. The EXE is unsigned. |
-| Apple silicon Mac | [macOS ZIP](https://github.com/LeEz1219/HouseRunner/releases/download/v0.1.0/HouseRunnerV0.1.0-macOS-arm64.zip) | Open **HouseRunner.app**. The bundle is ad hoc signed without Apple notarization. |
-
-If your system blocks the download, [compile a local copy](#compile-with-cmake). Both modes include sudden close-ups, lighting changes and sharp sounds. Lower **Controls & audio → Jump scares** before you start. This changes the volume. The visual scares still appear.
+Both modes include sudden close-ups, lighting changes and sharp sounds. Lower **Controls & audio → Jump scares** before you start. This changes the volume. The visual scares still appear.
 
 ### Your first flight
 

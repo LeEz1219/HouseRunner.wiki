@@ -4,7 +4,7 @@
 
 Browse [all 103 models](https://github.com/LeEz1219/HouseRunner/wiki/Release-overview#model-gallery), start with the player guide or follow the CMake instructions in guide 06.
 
-[Repository](https://github.com/LeEz1219/HouseRunner) · [Downloads](https://github.com/LeEz1219/HouseRunner/releases) · [Builds](https://github.com/LeEz1219/HouseRunner/actions)
+[Repository](https://github.com/LeEz1219/HouseRunner) · [Source](https://github.com/LeEz1219/HouseRunner/tree/main) · [Builds](https://github.com/LeEz1219/HouseRunner/actions)
 
 ## Guides
 
